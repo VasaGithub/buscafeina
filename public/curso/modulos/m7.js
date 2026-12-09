@@ -23,7 +23,7 @@ export default {
     },
     {
       h: 'La hoja de trabajo del IVA',
-      html: `<p>Antes de rellenar el modelo 303 conviene tener una hoja de cuadre. El IVA <b>devengado</b> (el de tus facturas emitidas) se anota en el modelo en las casillas 07 a 09 para el tipo del 21 %. El IVA <b>soportado deducible</b> de las operaciones corrientes va en el bloque de casillas 28 a 39, y el <b>resultado</b> a ingresar aparece en la casilla 71, según las instrucciones oficiales del modelo. Revisa siempre las instrucciones del periodo para ubicar cada dato.</p>
+      html: `<p>Antes de rellenar el modelo 303 conviene tener una hoja de cuadre. El IVA <b>devengado</b> (el de tus facturas emitidas) se anota en las casillas 07, 08 y 09 (base imponible y cuota al tipo del 21 %). El IVA <b>soportado deducible</b> va en el bloque de casillas 28 a 39, que recoge las bases y las cuotas deducibles de las operaciones corrientes y de los bienes de inversión. El <b>resultado de la liquidación</b> aparece en la casilla 71 (será «a ingresar» si es positivo). Todo ello, según las instrucciones oficiales del modelo 303. Revisa siempre las instrucciones del periodo para ubicar cada dato.</p>
 <div class="docslot" data-doc="T-HOJA303"></div>`,
     },
     {

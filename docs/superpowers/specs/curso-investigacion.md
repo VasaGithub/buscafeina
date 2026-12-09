@@ -31,8 +31,9 @@
 
 - Plan General de Contabilidad (Real Decreto 1514/2007, BOE-A-2007-19884, texto consolidado leído el 9-12-2026): comprobadas una a una las cuentas usadas en el curso: 400, 410, 472, 477, 4700, 4750, 4751, 572, 600, 601, 623, 624, 626, 628, 640 y 700. Todas existen con el nombre y el uso que se explican (en 472, 477 y 4751 el curso abrevia «Hacienda Pública» como «H.P.»).
 
+- Modelo 303, instrucciones 2026 de la AEAT (leídas el 9-12-2026): casillas 07, 08 y 09 = bases imponibles y cuotas al 21 %; 28 a 39 = bases y cuotas soportadas deducibles (operaciones corrientes y bienes de inversión); 71 = resultado de la liquidación (71 = 69 − 70 + 109), «a ingresar» si es positivo. El texto no detalla cuál de las tres casillas 07/08/09 es base, tipo o cuota, y el curso no lo afirma.
+
 ## Lo que NO se ha podido comprobar (y cómo se ha tratado)
 
-- **Asignación base/cuota dentro de cada grupo de casillas del 303** y casillas de totales: no confirmadas en la fuente; el curso solo cita los grupos confirmados.
 - **Años de conservación de facturas**: el Reglamento remite a la Ley General Tributaria; no se afirma ningún número.
 - **Convocatorias abiertas** de los cursos de Femxa/SEPE: cambian; el curso avisa de que hay que comprobarlas.

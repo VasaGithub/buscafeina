@@ -92,3 +92,18 @@ Estructura: `scripts/sources/*` (una fuente por archivo), `scripts/merge.mjs` (n
 ## Notificación diaria (siguiente paso, no incluida)
 
 La opción más sencilla y gratuita es **ntfy.sh**: la app gratuita *ntfy* del App Store recibe avisos sin cuentas. Habría que añadir un paso al final del proceso diario que envíe un mensaje tipo «Hoy hay 3 oposiciones nuevas» a un tema con nombre secreto. Para activarlo en el iPhone: instalar *ntfy*, tocar **+**, escribir el nombre del tema y permitir las notificaciones. Si quieres, lo añado.
+
+---
+
+## Curso «Contabilidad fiscal + IA»
+
+Dentro del mismo repositorio hay un curso aparte, en `public/curso/`. Se publica solo, con la misma web:
+`https://vasagithub.github.io/buscafeina/curso/`
+
+- 8 módulos con ejemplo práctico, test con explicaciones y fuentes oficiales (AEAT y BOE).
+- Pensado para ordenador (índice a la izquierda) y también para móvil.
+- El progreso se guarda en el navegador de cada aparato. Con «Guardar mi progreso» se obtiene un código para recuperarlo en otro aparato.
+- Contenido en `public/curso/modulos/m1.js` … `m8.js`. Las fuentes comprobadas están en `docs/superpowers/specs/curso-fuentes.md`.
+- **Pendiente:** sincronizar el progreso en la nube con Supabase (acceso por correo). El plan está en `docs/superpowers/plans/`.
+
+> El curso se ha elaborado con ayuda de IA. Los plazos y normas deben contrastarse con la Agencia Tributaria o el BOE antes de usarlos en un trabajo real.

@@ -10,7 +10,7 @@ const port = Number(process.env.PORT) || 8080;
 
 createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
-  const file = join(root, path === '' || path.endsWith('/') ? path + 'index.html' : path);
+  const file = join(root, path === '' || /[\\/]$/.test(path) ? join(path, 'index.html') : path);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   try {
     const body = await readFile(file);

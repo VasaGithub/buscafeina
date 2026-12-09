@@ -1,7 +1,7 @@
 // Service worker del curso: abre al instante y funciona sin conexión.
-const CACHE = 'curso-v2';
+const CACHE = 'curso-v4';
 const SHELL = [
-  './', 'index.html', 'style.css', 'app.js', 'lib.js', 'icons.js', 'sync.js', 'config.js', 'manifest.webmanifest',
+  './', 'index.html', 'style.css', 'app.js', 'lib.js', 'icons.js', 'docs.js', 'casos.js', 'sync.js', 'config.js', 'manifest.webmanifest',
   'modulos/index.js', 'modulos/m1.js', 'modulos/m2.js', 'modulos/m3.js', 'modulos/m4.js',
   'modulos/m5.js', 'modulos/m6.js', 'modulos/m7.js', 'modulos/m8.js',
 ];
@@ -18,13 +18,11 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return; // las llamadas a la nube no se guardan
+  // Primero la red (siempre la versión más nueva); sin conexión, la copia guardada.
   e.respondWith(
-    caches.match(req).then((hit) => {
-      const net = fetch(req).then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-        return res;
-      }).catch(() => hit);
-      return hit || net;
-    }),
+    fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req)),
   );
 });

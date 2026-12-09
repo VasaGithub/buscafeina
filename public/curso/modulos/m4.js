@@ -1,8 +1,8 @@
 export default {
   id: 'm4',
   title: 'Cómo pedirle bien las cosas',
-  minutes: 30,
-  lead: 'Una buena petición (un «prompt») marca la diferencia entre una respuesta vaga y una que te ahorra una hora. Aprenderás una fórmula sencilla y verás ejemplos de contabilidad.',
+  minutes: 35,
+  lead: 'Una buena petición (un «prompt») marca la diferencia entre una respuesta vaga y una que te ahorra una hora. Aprenderás una fórmula sencilla, la aplicarás a un caso real y revisarás la respuesta como lo haría una profesional.',
   sections: [
     {
       h: 'La fórmula de cinco partes',
@@ -15,17 +15,32 @@ export default {
 </ol>`,
     },
     {
-      h: 'Tres peticiones listas para adaptar',
-      html: `<p><b>1. Clasificar gastos</b></p>
-<blockquote>Soy administrativa de contabilidad en una pyme del sector metal. Clasifica estos gastos según el Plan General Contable español y devuélvelos en una tabla con: descripción, cuenta propuesta y motivo. Si dudas entre dos cuentas, indícalo. [lista de gastos sin datos personales]</blockquote>
-<p><b>2. Revisar una factura</b></p>
-<blockquote>Revisa esta factura (datos ficticios) y dime si base, IVA y total cuadran. Señala cualquier campo que falte para ser una factura completa. No inventes normativa: si dudas, dilo.</blockquote>
-<p><b>3. Reclamar un pago</b></p>
+      h: 'Un ejemplo completo con el caso del curso',
+      html: `<p>Queremos clasificar los cuatro gastos de las facturas del trimestre. Mira cómo aplica la fórmula esta petición, y qué contesta una herramienta de IA (respuesta de ejemplo):</p>
+<div class="docslot" data-doc="C-CLASIFICA"></div>
+<p>La petición tiene contexto (taller metálico), tarea (clasificar), datos (la lista), formato (tabla) y regla (si dudas, dilo). La respuesta parece muy profesional, y por eso hay que <b>leerla con lupa</b>: la IA no marca dónde se ha equivocado.</p>`,
+    },
+    {
+      h: 'Otras dos peticiones listas para adaptar',
+      html: `<p><b>Revisar una factura</b></p>
+<blockquote>Revisa esta factura (datos ficticios) y dime si base, IVA y total cuadran. Señala cualquier dato obligatorio que falte según el Reglamento de facturación. No inventes normativa: si dudas, dilo.</blockquote>
+<p><b>Reclamar un pago</b></p>
 <blockquote>Redacta un correo amable y firme, de máximo 120 palabras, para reclamar a un cliente una factura vencida hace 30 días. Incluye un plazo de 7 días y deja huecos [entre corchetes] para importe y número de factura.</blockquote>`,
     },
     {
       h: 'Itera: la primera respuesta es un borrador',
       html: `<p>Si no es lo que buscas, <b>no empieces de cero</b>: corrige («hazlo en una tabla», «más corto», «explica por qué esa cuenta»). Y siempre termina pidiendo: <i>«¿Qué has supuesto que yo debería comprobar?»</i></p>`,
+    },
+  ],
+  practicas: [
+    {
+      id: 'p1',
+      tipo: 'marcar',
+      titulo: 'Detecta la clasificación incorrecta',
+      enunciado: 'En la respuesta de la herramienta hay una cuenta mal elegida. Pulsa la fila que está mal y comprueba. (Pista: piensa qué cuenta recoge los servicios de profesionales como una asesoría.)',
+      docs: ['C-CLASIFICA'],
+      correctas: ['row-3'],
+      why: 'El asesoramiento de una asesoría es un <b>servicio de profesional independiente</b>: cuenta <b>623</b>. La 626 es para servicios bancarios y similares (comisiones del banco). Las otras tres filas son correctas: 601 materias primas, 628 suministros y 624 transportes.',
     },
   ],
   example: {

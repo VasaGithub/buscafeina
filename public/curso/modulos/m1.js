@@ -1,8 +1,8 @@
 export default {
   id: 'm1',
-  title: 'Repaso fiscal para entrevistas',
-  minutes: 35,
-  lead: 'Lo que una empresa espera que sepas de impuestos si llevas la contabilidad: qué se declara, con qué modelo y cómo se relaciona con los asientos.',
+  title: 'Repaso fiscal con un caso real',
+  minutes: 40,
+  lead: 'Lo que una empresa espera que sepas de impuestos si llevas la contabilidad, trabajado con facturas reales de ejemplo: qué se declara, con qué modelo y cómo se refleja en los asientos.',
   sections: [
     {
       h: 'Los modelos que más se preguntan',
@@ -25,22 +25,60 @@ export default {
 <p class="aviso">Para el resto de plazos, en una entrevista basta con decir: «lo confirmo siempre en el calendario del contribuyente de la Agencia Tributaria». Es lo que hace un buen profesional. Los plazos pueden moverse si el último día cae en festivo o fin de semana.</p>`,
     },
     {
-      h: 'Cómo se refleja en la contabilidad',
-      html: `<ul>
-<li><b>472</b> Hacienda Pública, IVA soportado: el IVA de las facturas que recibes.</li>
-<li><b>477</b> Hacienda Pública, IVA repercutido: el IVA de las facturas que emites.</li>
-<li><b>4751</b> Hacienda Pública, acreedora por retenciones practicadas: lo retenido a trabajadores y profesionales y pendiente de ingresar.</li>
-<li><b>4750 / 4700</b> Hacienda Pública, acreedora o deudora por IVA: el resultado de la liquidación.</li>
-</ul>`,
+      h: 'El caso que usaremos en todo el curso',
+      html: `<p><b>Talleres Ejemplo Anoia, S.L.</b> es un taller metálico <b>inventado</b> de Igualada. Trabajaremos con sus facturas y su banco del <b>tercer trimestre de 2026</b>. Los documentos son reales en formato y contenido, pero los nombres, NIF, direcciones e importes son <b>ficticios</b>: nada de lo que verás corresponde a una empresa o persona real.</p>
+<p class="aviso">Cada documento lleva la marca «EJEMPLO · DATOS FICTICIOS». Es una buena costumbre: así nunca se confunde un ejemplo con un documento verdadero.</p>`,
+    },
+    {
+      h: 'Una factura recibida, campo a campo',
+      html: `<p>Esta es una factura de un proveedor de la empresa:</p>
+<div class="docslot" data-doc="R1"></div>
+<p>Según el Reglamento de facturación (Real Decreto 1619/2012, artículo 6), toda factura debe incluir, entre otros datos:</p>
+<ul>
+<li>número y, en su caso, serie (la numeración es correlativa dentro de cada serie);</li>
+<li>fecha de expedición;</li>
+<li>nombre o razón social del que emite y del destinatario, y el NIF de quien emite;</li>
+<li>domicilio de ambos;</li>
+<li>descripción de la operación, precio unitario sin impuesto y descuentos;</li>
+<li>tipo o tipos de IVA aplicados y la <b>cuota repercutida, anotada por separado</b>;</li>
+<li>la fecha de la operación, si es distinta de la de expedición.</li>
+</ul>
+<p>Hay un caso especial: la <b>factura simplificada</b> puede expedirse, con carácter general, cuando el importe no pasa de <b>400 € con IVA incluido</b> (artículo 4). Lleva menos datos (artículo 7).</p>`,
+    },
+    {
+      h: 'Cómo se contabiliza',
+      html: `<p>La factura anterior (1.000 € más 210 € de IVA al 21 %, total 1.210 €) se registra así:</p>
+<div class="docslot" data-doc="T-DIARIO-R1"></div>
+<ul>
+<li><b>601</b> Compras de materias primas: el gasto, sin IVA.</li>
+<li><b>472</b> H.P. IVA soportado: el IVA que podrás deducir.</li>
+<li><b>400</b> Proveedores: lo que se debe, con IVA.</li>
+</ul>
+<p>Las cuentas del Plan General Contable (Real Decreto 1514/2007) que usa el curso son las habituales; si tu empresa trabaja con subcuentas propias, adáptalas a tu plan.</p>`,
+    },
+  ],
+  practicas: [
+    {
+      id: 'p1',
+      tipo: 'marcar',
+      titulo: 'Revisa una factura antes de contabilizarla',
+      enunciado: 'Esta factura emitida por Talleres Ejemplo Anoia tiene fallos. Pulsa sobre todos los campos que están mal o faltan y luego comprueba.',
+      docs: ['F-ERR'],
+      correctas: ['fecha', 'receptor-dom', 'cuota', 'total'],
+      why: 'Falta la <b>fecha de expedición</b> y el <b>domicilio del cliente</b> (artículo 6 del Real Decreto 1619/2012). Además la <b>cuota está mal calculada</b>: el 21 % de 2.000 € son 420 €, no 400 €, y por eso el <b>total</b> también es incorrecto (debería ser 2.420 €).',
+    },
+    {
+      id: 'p2',
+      tipo: 'numero',
+      titulo: 'Suma el IVA soportado del trimestre',
+      enunciado: 'Estas son las facturas recibidas por la empresa en el tercer trimestre. ¿Cuánto IVA soportado suman (en euros)?',
+      docs: ['T-RECIBIDAS-S'],
+      answer: 493.5,
+      why: 'IVA de cada factura: 210,00 + 126,00 + 94,50 + 63,00 = <b>493,50 €</b>. Ese será el IVA soportado a deducir en el modelo 303.',
     },
   ],
   example: {
-    html: `<p>Recibes la factura de un proveedor: base <b>1.000 €</b> más IVA general del <b>21 %</b> (210 €). Total <b>1.210 €</b>.</p>
-<table class="tabla"><tr><th>Debe</th><th>Haber</th></tr>
-<tr><td>600 Compras ........ 1.000</td><td></td></tr>
-<tr><td>472 H.P. IVA soportado ........ 210</td><td></td></tr>
-<tr><td></td><td>400 Proveedores ........ 1.210</td></tr></table>
-<p>Esos 210 € se restarán del IVA repercutido cuando liquides el modelo 303.</p>`,
+    html: `<p>Resumen del caso: de las cuatro facturas recibidas del trimestre, la de 1.000 € es materia prima, la de 600 € es electricidad, la de 450 € es transporte y la de 300 € es asesoría. En el módulo 7 las usaremos para cerrar el trimestre completo.</p>`,
   },
   quiz: [
     {
@@ -61,8 +99,15 @@ export default {
       answer: 1,
       why: 'El umbral del modelo 347 es 3.005,06 € al año (IVA incluido), por cliente o proveedor. Compruébalo siempre en la página oficial del modelo por si cambia.',
     },
+    {
+      q: '¿Hasta qué importe, con IVA incluido, se puede expedir con carácter general una factura simplificada?',
+      options: ['150 €', '400 €', '1.000 €', '3.000 €'],
+      answer: 1,
+      why: 'El artículo 4.1 del Reglamento de facturación fija 400 € con IVA incluido con carácter general. El límite de 3.000 € solo vale para actividades concretas que enumera el propio artículo.',
+    },
   ],
   sources: [
+    { label: 'BOE · Reglamento de facturación (Real Decreto 1619/2012): artículos 4, 6 y 7', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696', checked: '2026-12-09' },
     { label: 'AEAT · Manual práctico del IVA 2026: plazos de presentación', url: 'https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2026/capitulo-08-gestion-iva/autoliquidaciones-iva/plazos-presentacion.html', checked: '2026-12-09' },
     { label: 'AEAT · Manual de Sociedades: plazo del modelo 202', url: 'https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-15-pago-fraccionado-is-2026/pago-fraccionado-is-2026/plazo-presentacion-modelo-202.html', checked: '2026-12-09' },
     { label: 'AEAT · Modelo 347', url: 'https://sede.agenciatributaria.gob.es/Sede/procedimientos/GI27.shtml', checked: '2026-12-09' },

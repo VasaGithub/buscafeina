@@ -1,0 +1,37 @@
+# Investigación: cursos similares y qué se ha adoptado (9-12-2026)
+
+## Qué ofrece el mercado (comprobado en las fichas públicas)
+
+| Oferta | Enfoque | Lo que aporta | Límite observado |
+|---|---|---|---|
+| Femxa, «Gestión fiscal» (online, 40 h, diploma SEPE) | Fiscalidad: IVA, IRPF, Sociedades | Gratuito para quien cumple requisitos | Fichas con matrícula cerrada; requisitos según situación laboral; temario poco detallado |
+| Certificado de profesionalidad ADGD0108 (Lanbide/SEPE) | Contabilidad y fiscalidad (módulo de 240 h) | Titulación oficial | Muy largo (más de 500 h); duración total no coincide entre fuentes |
+| Edutin, «IA para contabilidad» (80 h) y «IA para registro y control contable» (120 h) | IA aplicada | Temario por temas | Solo títulos de temas; sin documentos visibles |
+| The Intelligence Academy, «IA para contables» (8 h en directo) | IA aplicada | Es el que más se acerca: trabaja con expedientes reales, extracción de facturas, conciliación y detección de anomalías | De pago; formato en directo |
+| Actualícese (Moreno), 4 h | Conciliación con IA | Prompts listos para usar | Contexto colombiano/mexicano, no español |
+| AEAT, Manual práctico del IVA 2026 y Manual de usuario de Verifactu | Normativa y casos | Oficial, gratuito, con ejemplos resueltos | Formato manual, no interactivo |
+
+**Conclusión:** casi todos los cursos son listados de temas. Lo escaso es **práctica con documentos reales verificable paso a paso**. Eso es lo que aporta este curso.
+
+## Qué se ha adoptado
+
+1. Un **caso único y coherente** (Talleres Ejemplo Anoia, 3T 2026) que atraviesa los ocho módulos: las mismas facturas sirven para contabilizar, conciliar, usar IA y cerrar el IVA.
+2. **Documentos con el aspecto real** (factura recibida y emitida, rectificativa, factura con QR y «VERI*FACTU», extracto bancario, libros, diario, hoja de IVA, conversaciones con IA) y la marca «EJEMPLO · DATOS FICTICIOS».
+3. **Datos ficticios deliberados**: NIF del tipo B-0000000x, direcciones y cuentas inventadas. Un test impide que aparezca un NIF que no parezca ficticio.
+4. **Ejercicios con corrección**: marcar fallos en un documento y calcular cifras. Las explicaciones citan el artículo.
+5. **IA con revisión**: las respuestas de IA del curso llevan errores deliberados (total mal sumado, cuenta contable equivocada) para practicar la verificación.
+6. Una lista de **recursos para seguir formándose**, solo con los comprobados.
+
+## Normativa comprobada en la fuente (BOE / AEAT / AEPD)
+
+- Reglamento de facturación, Real Decreto 1619/2012 (BOE-A-2012-14696, texto consolidado leído el 9-12-2026): contenido de la factura (art. 6), factura simplificada hasta 400 € (art. 4.1) y su contenido (art. 7), rectificativas con serie propia y plazo de cuatro años (arts. 6.1.a, 15), código QR y leyenda «VERI*FACTU» (art. 6.5).
+- Real Decreto-ley 43/2026 (BOE-A-2026-24701): la fecha límite de Verifactu coincide con el último plazo del RD 238/2026. La fecha concreta de 2028 que citan algunas webs **no** figura en lo revisado y no se afirma.
+- Modelo 303: casillas 07 a 09 para el 21 %, 28 a 39 para el soportado deducible, 71 para el resultado (instrucciones 2026 de la AEAT).
+- AEPD: minimización, finalidad y control humano (resumen de recomendaciones sobre IA generativa).
+
+## Lo que NO se ha podido comprobar (y cómo se ha tratado)
+
+- **Nombres exactos de las cuentas del Plan General Contable** (601, 623, 624, 626, 628, 472, 477, 4750…): el cuadro de cuentas del BOE no se pudo leer entero. Se usan los nombres habituales del PGC, que conviene revisar contra el BOE antes de dar el curso por definitivo.
+- **Asignación base/cuota dentro de cada grupo de casillas del 303** y casillas de totales: no confirmadas en la fuente; el curso solo cita los grupos confirmados.
+- **Años de conservación de facturas**: el Reglamento remite a la Ley General Tributaria; no se afirma ningún número.
+- **Convocatorias abiertas** de los cursos de Femxa/SEPE: cambian; el curso avisa de que hay que comprobarlas.

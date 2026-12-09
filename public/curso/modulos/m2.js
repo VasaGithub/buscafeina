@@ -1,8 +1,8 @@
 export default {
   id: 'm2',
   title: 'Verifactu y factura electrónica',
-  minutes: 30,
-  lead: 'Dos cosas que se confunden mucho y que cambian cómo se emiten y se guardan las facturas. Aquí tienes qué es cada una y en qué punto está el calendario.',
+  minutes: 35,
+  lead: 'Dos cosas que se confunden mucho y que cambian cómo se emiten y se guardan las facturas. Verás qué es cada una, cómo luce una factura con Verifactu, cómo se rectifica una factura y en qué punto está el calendario.',
   sections: [
     {
       h: 'No son lo mismo',
@@ -19,12 +19,35 @@ export default {
 <p class="aviso">Algunas webs ya publican una fecha concreta de 2028. El texto del BOE que hemos revisado no la indica, así que no la damos por oficial. Antes de decírsela a una empresa, compruébala en el BOE o en la AEAT.</p>`,
     },
     {
+      h: 'Cómo luce una factura con Verifactu',
+      html: `<p>Es la factura de siempre, con dos añadidos cuando se emite con un sistema informático: un <b>código QR</b> y, si el sistema envía todos los registros a la Agencia Tributaria, la leyenda <b>«VERI*FACTU»</b> (o «Factura verificable en la sede electrónica de la AEAT»). Así lo recoge el artículo 6.5 del Reglamento de facturación.</p>
+<div class="docslot" data-doc="F-VERI"></div>
+<p>El QR de arriba es solo un dibujo de ejemplo: no se puede verificar. Sirve para que veas dónde va y cómo se ve.</p>`,
+    },
+    {
+      h: 'Cómo se corrige una factura: la rectificativa',
+      html: `<p>Una factura emitida <b>no se edita ni se borra</b>: se corrige con otra factura, la <b>rectificativa</b>, que identifica la factura rectificada. Debe expedirse en cuanto se tiene constancia del error, siempre que no hayan pasado <b>cuatro años</b> desde el devengo (artículo 15 del Reglamento). Las rectificativas llevan su propia <b>serie</b> de numeración.</p>
+<p>Ejemplo: la empresa factura 2.500 € de reparación y después pacta un descuento de 200 €. La rectificativa recoge la <b>diferencia</b>:</p>
+<div class="docslot" data-doc="F-RECT"></div>`,
+    },
+    {
       h: 'Qué puedes hacer ya',
       html: `<ul>
 <li>Pregunta al proveedor de tu programa (por ejemplo, tu ERP) cómo y cuándo se adaptará.</li>
 <li>Entiende los conceptos: <b>registro de facturación</b>, <b>trazabilidad</b> y <b>no poder modificar</b> una factura emitida sin dejar rastro.</li>
-<li>Prepara un procedimiento para las <b>facturas rectificativas</b>: se corrigen con otra factura, no borrando la original.</li>
+<li>Prepara un procedimiento para las <b>facturas rectificativas</b>: serie propia, referencia a la original y motivo.</li>
 </ul>`,
+    },
+  ],
+  practicas: [
+    {
+      id: 'p1',
+      tipo: 'numero',
+      titulo: 'Calcula la cuota de una rectificativa',
+      enunciado: 'La factura original era de 2.500 € de base. Se pacta un descuento de 200 € de base. ¿Qué cuota de IVA (21 %) debe aparecer en la rectificativa, en euros? Pon el signo menos si es negativa.',
+      docs: ['F-RECT'],
+      answer: -42,
+      why: 'El 21 % de −200 € es <b>−42,00 €</b>: la rectificativa reduce la base y la cuota. El total es −242,00 €.',
     },
   ],
   example: {
@@ -49,8 +72,15 @@ export default {
       answer: 2,
       why: 'La factura original no se modifica: se emite una rectificativa y ambas quedan registradas. Así se mantiene la trazabilidad.',
     },
+    {
+      q: '¿Cuánto tiempo hay, como máximo, para expedir una factura rectificativa?',
+      options: ['30 días', 'Hasta el fin del trimestre', 'Cuatro años desde el devengo', 'No hay plazo'],
+      answer: 2,
+      why: 'El artículo 15.3 del Reglamento exige expedirla en cuanto se tiene constancia del error, siempre que no hayan pasado cuatro años desde el devengo.',
+    },
   ],
   sources: [
     { label: 'BOE · Real Decreto-ley 43/2026, de 24 de noviembre (disposición final primera)', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', checked: '2026-12-09' },
+    { label: 'BOE · Reglamento de facturación (Real Decreto 1619/2012): artículos 6.5 y 15', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696', checked: '2026-12-09' },
   ],
 };

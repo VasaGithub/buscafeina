@@ -1,8 +1,8 @@
 export default {
   id: 'm3',
   title: 'Qué puede hacer la IA en contabilidad',
-  minutes: 30,
-  lead: 'La IA es muy buena con tareas repetitivas que trabajan con texto y documentos. Aquí ves dónde ayuda de verdad y dónde no debes fiarte de ella.',
+  minutes: 35,
+  lead: 'La IA es muy buena con tareas repetitivas que trabajan con texto y documentos. Verás dónde ayuda de verdad con un ejemplo real y cómo detectar cuándo se equivoca.',
   sections: [
     {
       h: 'Dónde ayuda',
@@ -15,6 +15,14 @@ export default {
 </ul>`,
     },
     {
+      h: 'Un ejemplo real: leer una factura',
+      html: `<p>Esta es la factura de transporte del caso (módulo 1). Se la damos a una herramienta de IA y le pedimos que extraiga los datos:</p>
+<div class="docslot" data-doc="R3"></div>
+<p>Y esta es la respuesta que podría darnos una herramienta de IA (de ejemplo):</p>
+<div class="docslot" data-doc="C-EXTRAE"></div>
+<p>A primera vista parece perfecto, pero <b>hay un error</b>. Las herramientas de lectura se equivocan sobre todo con cifras: confunden un 4 con un 5, se saltan un decimal o cambian dos dígitos. Por eso la regla es siempre <b>verificar con la suma</b>.</p>`,
+    },
+    {
       h: 'Dónde no te puede sustituir',
       html: `<ul>
 <li><b>Decidir el criterio fiscal</b>: si un gasto es deducible o cómo tributa una operación dudosa.</li>
@@ -24,9 +32,19 @@ export default {
 <p class="aviso">Regla de oro: la IA <b>propone</b>, tú <b>compruebas y decides</b>. Tu experiencia es lo que da valor al resultado.</p>`,
     },
   ],
+  practicas: [
+    {
+      id: 'p1',
+      tipo: 'numero',
+      titulo: 'Encuentra el error de la herramienta',
+      enunciado: 'La factura es de 3 transportes de 150,00 € con IVA del 21 %. La herramienta ha dicho que el total es 554,50 €. ¿Cuál es el total correcto (en euros)?',
+      docs: ['R3', 'C-EXTRAE'],
+      answer: 544.5,
+      why: 'Base 3 × 150 = 450,00 €; IVA 21 % = 94,50 €; total = <b>544,50 €</b>. La herramienta cambió dos cifras (554,50) aunque la base y el IVA estaban bien. Comprobar que <i>base + IVA = total</i> lo habría detectado.',
+    },
+  ],
   example: {
-    html: `<p>Llega por correo la factura en PDF de un proveedor de Igualada. La herramienta propone: fecha 3 de diciembre, base 450 €, IVA 94,50 €, total 544,50 €, cuenta 629 (otros servicios).</p>
-<p><b>Tu revisión:</b> sumas la base y el IVA, comparas el total con el PDF, compruebas el NIF y verificas que la cuenta es la que usa tu empresa. Si algo no cuadra, lo corriges antes de contabilizar.</p>`,
+    html: `<p><b>Tu revisión, paso a paso:</b> 1) multiplica cantidad por precio y compara con la base; 2) calcula el IVA sobre la base; 3) suma base más IVA y compara con el total del PDF; 4) mira el NIF y la fecha; 5) comprueba que la cuenta es la que usa tu empresa. Si algo no cuadra, corrígelo antes de contabilizar.</p>`,
   },
   quiz: [
     {

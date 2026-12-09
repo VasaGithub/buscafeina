@@ -1,6 +1,8 @@
 import { MODULES } from './modulos/index.js';
 import { emptyProgress, markDone, saveAnswer, mergeProgress, encodeCode, decodeCode, percent } from './lib.js';
 import { icon } from './icons.js';
+import { renderDoc } from './docs.js';
+import { DOCS } from './casos.js';
 
 const KEY = 'curso:progress';
 const $ = (s) => document.querySelector(s);
@@ -14,7 +16,7 @@ const store = {
   save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* sin almacenamiento */ } },
 };
 
-const state = { progress: store.load(), current: 'm1', panel: null, msg: '', code: '', sync: { mode: 'local', text: 'Guardado en este aparato' }, remote: null };
+const state = { progress: store.load(), current: 'm1', panel: null, msg: '', code: '', sync: { mode: 'local', text: 'Guardado en este aparato' }, remote: null, practice: {} };
 
 const modIndex = (id) => MODULES.findIndex((m) => m.id === id);
 const isDone = (id) => Boolean(state.progress.modules[id]?.done);
@@ -59,6 +61,29 @@ function quizHtml(m) {
   }).join('')}</section>`;
 }
 
+const pKey = (m, p) => m.id + ':' + p.id;
+function practicasHtml(m) {
+  if (!m.practicas?.length) return '';
+  return '<section class="practicas" aria-label="Practica con documentos"><h2 class="sec">Practica con documentos</h2>' + m.practicas.map((p) => {
+    const saved = answers(m.id)[p.id];
+    const st = state.practice[pKey(m, p)] || { sel: [], value: '', checked: false };
+    const checked = st.checked || (saved !== undefined && !st.retry);
+    const good = st.checked ? st.good : saved === 1;
+    const docs = p.docs.map((d) => '<div class="docwrap">' + renderDoc(DOCS[d], p.tipo === 'marcar' ? { hot: true, sel: st.sel, checked, correctas: p.correctas } : {}) + '</div>').join('');
+    const input = p.tipo === 'numero'
+      ? '<p><label>Tu respuesta (en euros): <input class="num" id="pn-' + p.id + '" inputmode="decimal" autocomplete="off" value="' + esc(st.value) + '" ' + (checked ? 'disabled' : '') + '></label></p>'
+      : '<p class="hint">' + (checked ? '' : 'Pulsa sobre los campos que creas que están mal. Vuelve a pulsar para quitar la marca.') + '</p>';
+    const btn = checked
+      ? '<button class="btn btn-soft" type="button" data-retry="' + esc(pKey(m, p)) + '">Volver a intentarlo</button>'
+      : '<button class="btn btn-primary" type="button" data-check="' + esc(pKey(m, p)) + '">Comprobar</button>';
+    const out = checked ? '<p class="why ' + (good ? 'ok' : 'ko') + '"><b>' + (good ? '¡Bien hecho!' : 'Casi. Revisa la explicación.') + '</b> ' + p.why + '</p>' : '';
+    return '<div class="practica" data-pk="' + esc(pKey(m, p)) + '"><h3>' + esc(p.titulo) + '</h3><p>' + esc(p.enunciado) + '</p>' + docs + input + '<p>' + btn + '</p>' + out + '</div>';
+  }).join('') + '</section>';
+}
+function hydrateDocs() {
+  document.querySelectorAll('.docslot[data-doc]').forEach((el) => { const d = DOCS[el.dataset.doc]; el.innerHTML = d ? renderDoc(d) : ''; });
+}
+
 function panelHtml() {
   if (state.panel === 'cloud') {
     if (state.sync.mode === 'cloud') {
@@ -101,6 +126,7 @@ function renderMain() {
     ${panelHtml()}
     ${m.sections.map((s) => `<h2 class="sec">${esc(s.h)}</h2>${s.html}`).join('')}
     <div class="ejemplo"><h3>Ejemplo práctico</h3>${m.example.html}</div>
+    ${practicasHtml(m)}
     ${quizHtml(m)}
     ${m.sources.length ? `<div class="fuentes"><b>Fuentes oficiales</b><ul>${m.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} ${icon('external-link', 16)}</a> (comprobado el ${esc(s.checked)})</li>`).join('')}</ul>
       <p>Este curso se ha elaborado con ayuda de IA. Antes de aplicar plazos o normas en un trabajo real, contrástalos con la Agencia Tributaria o el BOE.</p></div>`
@@ -116,6 +142,7 @@ function render({ keepScroll = false } = {}) {
   const y = window.scrollY;
   renderSide();
   renderMain();
+  hydrateDocs();
   if (keepScroll) window.scrollTo(0, y);
 }
 
@@ -133,8 +160,12 @@ const openMenu = () => { $('#indice').classList.add('open'); $('#scrim').hidden 
 function closeMenu() { $('#indice').classList.remove('open'); $('#scrim').hidden = true; $('#btnMenu').setAttribute('aria-expanded', 'false'); }
 
 document.addEventListener('click', async (e) => {
-  const el = e.target.closest('[data-go],[data-q],[data-panel],[data-copy],[data-restore],[data-signin],[data-signout],#btnMenu,#scrim');
+  const hotEl = e.target.closest('[data-hot]');
+  if (hotEl) return toggleHot(hotEl);
+  const el = e.target.closest('[data-check],[data-retry],[data-go],[data-q],[data-panel],[data-copy],[data-restore],[data-signin],[data-signout],#btnMenu,#scrim');
   if (!el) return;
+  if (el.dataset.check) return checkPractice(el.dataset.check);
+  if (el.dataset.retry) { state.practice[el.dataset.retry] = { sel: [], value: '', checked: false, retry: true }; return render({ keepScroll: true }); }
   if (el.dataset.signin !== undefined) {
     const mail = $('#mail').value.trim();
     state.email = mail;
@@ -165,7 +196,41 @@ document.addEventListener('click', async (e) => {
   }
 });
 
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeMenu();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-hot]')) { e.preventDefault(); toggleHot(e.target); }
+});
+
+function findPractice(key) {
+  const [mid, pid] = key.split(':');
+  const m = MODULES[modIndex(mid)];
+  return { m, p: m.practicas.find((x) => x.id === pid) };
+}
+function toggleHot(el) {
+  const key = el.closest('.practica')?.dataset.pk;
+  if (!key) return;
+  const { m, p } = findPractice(key);
+  const st = state.practice[key] ||= { sel: [], value: '', checked: false };
+  if (st.checked || (answers(m.id)[p.id] !== undefined && !st.retry)) return;
+  const id = el.dataset.hot;
+  st.sel = st.sel.includes(id) ? st.sel.filter((x) => x !== id) : [...st.sel, id];
+  render({ keepScroll: true });
+}
+function checkPractice(key) {
+  const { m, p } = findPractice(key);
+  const st = state.practice[key] ||= { sel: [], value: '', checked: false };
+  let good;
+  if (p.tipo === 'numero') {
+    st.value = document.getElementById('pn-' + p.id).value;
+    const n = parseFloat(st.value.replace(/\./g, '').replace(',', '.').replace('−', '-'));
+    good = Number.isFinite(n) && Math.abs(n - p.answer) < 0.005;
+  } else {
+    good = [...st.sel].sort().join('|') === [...p.correctas].sort().join('|');
+  }
+  st.checked = true; st.good = good;
+  update(saveAnswer(state.progress, m.id, p.id, good ? 1 : 0));
+  render({ keepScroll: true });
+}
 
 // ---------- sincronización en la nube (opcional) ----------
 async function startSync() {

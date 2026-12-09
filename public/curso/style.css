@@ -251,3 +251,4 @@ pre { overflow-x: auto; max-width: 100%; }
 @media (max-width: 400px) { .tabla { display: block; overflow-x: auto; max-width: 100%; } .tabla th, .tabla td { padding: 6px 5px; } }
 @media (min-width: 861px) { main { margin-inline: auto; width: 100%; } }
 @media (min-width: 861px) { body.side-hidden .side { display: none; } }
+a.sync { color: #fff; text-decoration: none; } a.sync:hover { background: rgba(255,255,255,.3); } a.sync:focus-visible { outline: 3px solid #f59e0b; }

@@ -18,12 +18,13 @@ const store = {
   save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* sin almacenamiento */ } },
 };
 
-const state = { progress: store.load(), current: 'm1', panel: null, msg: '', code: '', sync: { mode: 'local', text: 'Guardado en este aparato' }, remote: null, practice: {} };
+const state = { progress: store.load(), current: 'm1', msg: '', code: '', sync: { mode: 'local', text: 'Guardado en este aparato' }, remote: null, practice: {} };
 
 const modIndex = (id) => MODULES.findIndex((m) => m.id === id);
 const isDone = (id) => Boolean(state.progress.modules[id]?.done);
 const PRACTICA = 'practica';
-const esRuta = (id) => id === PRACTICA || modIndex(id) >= 0;
+const AJUSTES = 'ajustes';
+const esRuta = (id) => id === PRACTICA || id === AJUSTES || modIndex(id) >= 0;
 const answers = (id) => state.progress.modules[id]?.answers || {};
 
 function update(next) {
@@ -47,9 +48,8 @@ function renderSide() {
       <span class="state">${isDone(PRACTICA) ? icon('circle-check') : PRACTICA === state.current ? icon('circle-dot') : icon('circle')}</span>
       <span>${total}. Práctica final: lleva la contabilidad</span></button>
     <div class="tools">
-      <button class="btn btn-primary" type="button" data-panel="cloud">${icon('cloud', 20)} ${state.sync.mode === 'cloud' ? 'Mi cuenta' : 'Guardar en la nube'}</button>
-      ${state.sync.mode === 'cloud' ? '' : `<button class="btn btn-soft" type="button" data-panel="save">${icon('download', 20)} Guardar mi progreso</button>
-      <button class="btn btn-soft" type="button" data-panel="restore">${icon('upload', 20)} Recuperar mi progreso</button>`}
+      <button class="it ${AJUSTES === state.current ? 'on' : ''}" type="button" data-go="${AJUSTES}" ${AJUSTES === state.current ? 'aria-current="page"' : ''}>
+        <span class="state">${icon('sliders')}</span><span>Ajustes y guardado</span></button>
     </div>`;
   menuLabel();
   $('#sync').innerHTML = `${icon(state.sync.mode === 'cloud' ? 'cloud' : 'cloud-off', 18)} ${esc(state.sync.text)}`;
@@ -92,38 +92,33 @@ function hydrateDocs() {
   document.querySelectorAll('.docslot[data-doc]').forEach((el) => { const d = DOCS[el.dataset.doc]; el.innerHTML = d ? renderDoc(d) : ''; });
 }
 
-function panelHtml() {
-  if (state.panel === 'cloud') {
-    if (state.sync.mode === 'cloud') {
-      return `<section class="panel"><h2 class="sec" style="margin-top:0">Mi cuenta</h2>
+function ajustesHtml() {
+  const cloud = state.sync.mode === 'cloud';
+  const nube = cloud
+    ? `<section class="panel"><h2 class="sec" style="margin-top:0">Mi cuenta</h2>
         <p>Has entrado como <b>${esc(state.sync.email || '')}</b>. Tu progreso se guarda solo en la nube y lo verás igual en el ordenador y en el móvil.</p>
-        <p><button class="btn btn-soft" type="button" data-signout>Salir</button> <button class="btn btn-soft" type="button" data-panel="">Cerrar</button></p>
-        <p class="msg" role="status">${esc(state.msg)}</p></section>`;
-    }
-    return `<section class="panel"><h2 class="sec" style="margin-top:0">Guardar en la nube</h2>
-      <p>Escribe tu correo y te enviaremos un enlace. Al pulsarlo, entras sin contraseña y tu progreso queda guardado para verlo desde cualquier aparato.</p>
-      <p><input id="mail" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" aria-label="Tu correo electrónico" value="${esc(state.email || '')}" style="font:inherit;width:100%;max-width:26em;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px"></p>
-      <p><button class="btn btn-primary" type="button" data-signin ${state.remote ? '' : 'disabled'}>Enviarme el enlace</button> <button class="btn btn-soft" type="button" data-panel="">Cerrar</button></p>
-      <p class="msg" role="status">${esc(state.remote ? state.msg : 'La nube no está disponible ahora mismo. Tu progreso se guarda en este aparato.')}</p></section>`;
-  }
-  if (state.panel === 'save') {
-    return `<section class="panel"><h2 class="sec" style="margin-top:0">Guardar mi progreso</h2>
+        <p><button class="btn btn-soft" type="button" data-signout>Salir</button></p></section>`
+    : `<section class="panel"><h2 class="sec" style="margin-top:0">Guardar en la nube</h2>
+        <p>Escribe tu correo y te enviaremos un enlace. Al pulsarlo, entras sin contraseña y tu progreso queda guardado para verlo desde cualquier aparato.</p>
+        <p><input id="mail" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" aria-label="Tu correo electrónico" value="${esc(state.email || '')}" style="font:inherit;width:100%;max-width:26em;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px"></p>
+        <p><button class="btn btn-primary" type="button" data-signin ${state.remote ? '' : 'disabled'}>Enviarme el enlace</button></p>
+        <p class="msg" role="status">${esc(state.remote ? state.msg : 'La nube no está disponible ahora mismo. Tu progreso se guarda en este aparato.')}</p></section>`;
+  const manual = cloud ? '' : `<section class="panel"><h2 class="sec" style="margin-top:0">Guardar mi progreso</h2>
       <p>Copia este código y guárdalo (por ejemplo, envíatelo por correo). Sirve para recuperar tu avance en otro aparato.</p>
       <textarea readonly id="codeOut" aria-label="Código de progreso">${esc(encodeCode(state.progress))}</textarea>
-      <p><button class="btn btn-primary" type="button" data-copy>${icon('copy', 20)} Copiar código</button> <button class="btn btn-soft" type="button" data-panel="">Cerrar</button></p>
-      <p class="msg" role="status">${esc(state.msg)}</p></section>`;
-  }
-  if (state.panel === 'restore') {
-    return `<section class="panel"><h2 class="sec" style="margin-top:0">Recuperar mi progreso</h2>
+      <p><button class="btn btn-primary" type="button" data-copy>${icon('copy', 20)} Copiar código</button></p></section>
+    <section class="panel"><h2 class="sec" style="margin-top:0">Recuperar mi progreso</h2>
       <p>Pega aquí el código que guardaste. Se une a lo que ya tienes: no se pierde nada.</p>
       <textarea id="codeIn" aria-label="Pega aquí tu código">${esc(state.code)}</textarea>
-      <p><button class="btn btn-primary" type="button" data-restore>Recuperar</button> <button class="btn btn-soft" type="button" data-panel="">Cerrar</button></p>
+      <p><button class="btn btn-primary" type="button" data-restore>Recuperar</button></p>
       <p class="msg" role="status">${esc(state.msg)}</p></section>`;
-  }
-  return '';
+  return `<span class="chip">Ajustes</span><h1>Ajustes</h1>
+    <p class="lead">Aquí eliges cómo se guarda tu progreso. Siempre se guarda en este aparato; con la nube también lo tendrás en el resto.</p>
+    ${nube}${manual}`;
 }
 
 function renderMain() {
+  if (state.current === AJUSTES) { $('#contenido').innerHTML = ajustesHtml(); return; }
   if (state.current === PRACTICA) { $('#contenido').innerHTML = renderPracticum(state.progress.modules[PRACTICA]?.data || {}); return; }
   const i = modIndex(state.current);
   const m = MODULES[i];
@@ -133,7 +128,6 @@ function renderMain() {
     <h1>${esc(m.title)}</h1>
     <p class="lead">${esc(m.lead)}</p>
     <p class="gl-help"><span class="gl-demo">Palabra subrayada</span> = te la explico: pasa el ratón por encima, pulsa Ctrl y haz clic, o tócala en el móvil.</p>
-    ${panelHtml()}
     ${m.sections.map((s) => `<h2 class="sec">${esc(s.h)}</h2>${s.html}`).join('')}
     <div class="ejemplo"><h3>Ejemplo práctico</h3>${m.example.html}</div>
     ${practicasHtml(m)}
@@ -161,7 +155,7 @@ function render({ keepScroll = false } = {}) {
 // ---------- navegación ----------
 function go(id) {
   if (!esRuta(id)) return;
-  state.current = id; state.panel = null; state.msg = '';
+  state.current = id; state.msg = '';
   history.replaceState(null, '', `#${id}`);
   closeMenu();
   render();
@@ -183,7 +177,7 @@ function closeMenu() { $('#indice').classList.remove('open'); $('#scrim').hidden
 document.addEventListener('click', async (e) => {
   const hotEl = e.target.closest('[data-hot]');
   if (hotEl) return toggleHot(hotEl);
-  const el = e.target.closest('[data-check],[data-retry],[data-go],[data-q],[data-panel],[data-copy],[data-restore],[data-signin],[data-signout],#btnMenu,#scrim');
+  const el = e.target.closest('[data-check],[data-retry],[data-go],[data-q],[data-copy],[data-restore],[data-signin],[data-signout],#btnMenu,#scrim');
   if (!el) return;
   if (el.dataset.check) return checkPractice(el.dataset.check);
   if (el.dataset.retry) { state.practice[el.dataset.retry] = { sel: [], value: '', checked: false, retry: true }; return render({ keepScroll: true }); }
@@ -194,11 +188,10 @@ document.addEventListener('click', async (e) => {
     try { await state.remote.signIn(mail); state.msg = 'Listo. Revisa tu correo (mira también en «No deseado») y pulsa el enlace.'; } catch { state.msg = 'No se ha podido enviar el enlace. Espera unos minutos y vuelve a intentarlo.'; }
     return render({ keepScroll: true });
   }
-  if (el.dataset.signout !== undefined) { await state.remote.signOut(); state.panel = null; state.msg = ''; return render(); }
+  if (el.dataset.signout !== undefined) { await state.remote.signOut(); state.msg = ''; return render(); }
   if (el.id === 'btnMenu') { if (desk.matches) { try { localStorage.setItem(SIDE_KEY, sideHidden() ? '0' : '1'); } catch { /* sin almacenamiento */ } return menuLabel(); } return $('#indice').classList.contains('open') ? closeMenu() : openMenu(); }
   if (el.id === 'scrim') return closeMenu();
   if (el.dataset.go) return go(el.dataset.go);
-  if (el.dataset.panel !== undefined) { state.panel = el.dataset.panel || null; state.msg = ''; closeMenu(); render(); if (state.panel) $('#contenido').scrollIntoView(); return; }
   if (el.dataset.q !== undefined) {
     const m = MODULES[modIndex(state.current)];
     let p = saveAnswer(state.progress, m.id, +el.dataset.q, +el.dataset.o);
@@ -260,9 +253,9 @@ async function startSync() {
     state.remote = await mod.initSync({
       getLocal: () => state.progress,
       onRemote: (remote) => { const m = mergeProgress(state.progress, remote); state.progress = m; store.save(m); render({ keepScroll: true }); },
-      onStatus: (s) => { const was = state.sync.mode; state.sync = s; if (s.mode === 'cloud' && ['save', 'restore'].includes(state.panel)) { state.panel = null; state.msg = ''; render({ keepScroll: true }); } if (state.panel === 'cloud' && was !== s.mode) { state.msg = ''; render({ keepScroll: true }); } else renderSide(); },
+      onStatus: (s) => { const was = state.sync.mode; state.sync = s; if (state.current === AJUSTES && was !== s.mode) { state.msg = ''; render({ keepScroll: true }); } else renderSide(); },
     });
-    if (state.panel === 'cloud') render({ keepScroll: true });
+    if (state.current === AJUSTES) render({ keepScroll: true });
   } catch { /* sin nube: se queda en local */ }
 }
 
@@ -279,3 +272,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 
 // Si la ventana cambia de tamaño, el menú lateral se adapta: en pantallas anchas va fijo, en estrechas se cierra.
 desk.addEventListener('change', () => { closeMenu(); menuLabel(); });
+
+// El aviso de guardado de la barra superior lleva a Ajustes (y los enlaces con # funcionan al volver atrás).
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (esRuta(id) && id !== state.current) go(id); });

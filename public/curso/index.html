@@ -10,13 +10,15 @@
   <link rel="icon" href="../icons/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+  <script>/* aplica la apariencia guardada antes de pintar, para evitar parpadeos */
+  try{var a=JSON.parse(localStorage.getItem('curso:apariencia'))||{},d=document.documentElement,e={pequeno:.9,normal:1,grande:1.2,enorme:1.4};d.dataset.tema=a.tema==='oscuro'||(a.tema!=='claro'&&matchMedia('(prefers-color-scheme: dark)').matches)?'oscuro':'claro';d.dataset.contraste=a.contraste===true?'alto':'normal';d.dataset.espaciado=a.espaciado===true?'amplio':'normal';d.dataset.letra=a.sencilla===true?'sencilla':'normal';d.dataset.movimiento=a.quieto===true?'reducido':'normal';d.style.setProperty('--fs',e[a.tamano]||1)}catch(x){}</script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header class="topbar">
     <button id="btnMenu" class="btn btn-soft" type="button" aria-controls="indice" aria-expanded="false"></button>
     <strong class="brand">Contabilidad fiscal + IA</strong>
-    <span id="pct" class="pct" aria-hidden="true"></span>
+    <span id="pct" class="pct"></span>
     <a id="sync" class="sync" href="#ajustes" role="status" title="Ajustes y guardado"></a>
     <div id="lectura" class="lectura" role="progressbar" aria-label="Lo que llevas leído de esta página" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
   </header>

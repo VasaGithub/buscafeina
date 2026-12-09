@@ -1,5 +1,6 @@
 import { MODULES } from './modulos/index.js';
 import { emptyProgress, markDone, saveAnswer, savePracticum, mergeProgress, encodeCode, decodeCode, percent } from './lib.js';
+import { cargar as cargarApar, guardar as guardarApar, iniciar as iniciarApar, DEFAULTS as APAR0 } from './apariencia.js';
 import { renderPracticum, initPracticum, afterRender } from './practicum.js';
 import { icon } from './icons.js';
 import { renderDoc } from './docs.js';
@@ -18,7 +19,8 @@ const store = {
   save(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* sin almacenamiento */ } },
 };
 
-const state = { progress: store.load(), current: 'm1', msg: '', code: '', sync: { mode: 'local', text: 'Guardado en este aparato' }, remote: null, practice: {} };
+const state = { progress: store.load(), current: 'm1', msg: '', code: '', sync: { mode: 'local', text: 'Guardado en este aparato' }, remote: null, practice: {}, apar: cargarApar() };
+const reaplicarApar = iniciarApar(() => state.apar);
 
 const modIndex = (id) => MODULES.findIndex((m) => m.id === id);
 const isDone = (id) => Boolean(state.progress.modules[id]?.done);
@@ -92,6 +94,23 @@ function hydrateDocs() {
   document.querySelectorAll('.docslot[data-doc]').forEach((el) => { const d = DOCS[el.dataset.doc]; el.innerHTML = d ? renderDoc(d) : ''; });
 }
 
+const btnAp = (k, v, txt) => `<button class="btn btn-soft" type="button" data-ap="${k}:${v}" aria-pressed="${state.apar[k] === v}">${txt}</button>`;
+const swAp = (k, t, d) => `<label class="apar-sw"><input type="checkbox" data-apsw="${k}" ${state.apar[k] ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`;
+function aparienciaHtml() {
+  return `<section class="panel" style="margin-top:0"><h2 class="sec" style="margin-top:0">Apariencia</h2>
+    <p>Los cambios se aplican al momento y se guardan en este aparato.</p>
+    <h3>Tema</h3><div class="apar-grupo" role="group" aria-label="Tema">${btnAp('tema', 'auto', 'Automático')}${btnAp('tema', 'claro', 'Claro')}${btnAp('tema', 'oscuro', 'Oscuro')}</div>
+    <p><small>«Automático» sigue lo que tenga elegido tu móvil u ordenador.</small></p>
+    <h3>Tamaño de la letra</h3><div class="apar-grupo" role="group" aria-label="Tamaño de la letra">${btnAp('tamano', 'pequeno', 'Pequeña')}${btnAp('tamano', 'normal', 'Normal')}${btnAp('tamano', 'grande', 'Grande')}${btnAp('tamano', 'enorme', 'Muy grande')}</div>
+    <h3>Lectura</h3>
+    ${swAp('contraste', 'Alto contraste', 'Colores más marcados, bordes negros y enlaces subrayados.')}
+    ${swAp('espaciado', 'Más espacio entre líneas', 'Texto más aireado, más fácil de seguir.')}
+    ${swAp('sencilla', 'Letra sencilla en los títulos', 'Sin los adornos de la letra con serifas.')}
+    ${swAp('quieto', 'Reducir animaciones', 'Quita transiciones y desplazamientos suaves.')}
+    <p class="apar-prev">Así se verá el texto: «El IVA soportado se resta del IVA repercutido».</p>
+    <p><button class="btn btn-soft" type="button" data-ap="reset">Restablecer la apariencia</button></p></section>`;
+}
+
 function ajustesHtml() {
   const cloud = state.sync.mode === 'cloud';
   const nube = cloud
@@ -113,6 +132,7 @@ function ajustesHtml() {
       <p><button class="btn btn-primary" type="button" data-restore>Recuperar</button></p>
       <p class="msg" role="status">${esc(state.msg)}</p></section>`;
   return `<span class="chip">Ajustes</span><h1>Ajustes</h1>
+    ${aparienciaHtml()}
     <p class="lead">Aquí eliges cómo se guarda tu progreso. Siempre se guarda en este aparato; con la nube también lo tendrás en el resto.</p>
     ${nube}${manual}`;
 }
@@ -177,7 +197,7 @@ function closeMenu() { $('#indice').classList.remove('open'); $('#scrim').hidden
 document.addEventListener('click', async (e) => {
   const hotEl = e.target.closest('[data-hot]');
   if (hotEl) return toggleHot(hotEl);
-  const el = e.target.closest('[data-check],[data-retry],[data-go],[data-q],[data-copy],[data-restore],[data-signin],[data-signout],#btnMenu,#scrim');
+  const el = e.target.closest('[data-check],[data-retry],[data-go],[data-q],[data-ap],[data-copy],[data-restore],[data-signin],[data-signout],#btnMenu,#scrim');
   if (!el) return;
   if (el.dataset.check) return checkPractice(el.dataset.check);
   if (el.dataset.retry) { state.practice[el.dataset.retry] = { sel: [], value: '', checked: false, retry: true }; return render({ keepScroll: true }); }
@@ -191,6 +211,11 @@ document.addEventListener('click', async (e) => {
   if (el.dataset.signout !== undefined) { await state.remote.signOut(); state.msg = ''; return render(); }
   if (el.id === 'btnMenu') { if (desk.matches) { try { localStorage.setItem(SIDE_KEY, sideHidden() ? '0' : '1'); } catch { /* sin almacenamiento */ } return menuLabel(); } return $('#indice').classList.contains('open') ? closeMenu() : openMenu(); }
   if (el.id === 'scrim') return closeMenu();
+  if (el.dataset.ap) {
+    if (el.dataset.ap === 'reset') state.apar = { ...APAR0 };
+    else { const [k, v] = el.dataset.ap.split(':'); state.apar = { ...state.apar, [k]: v }; }
+    guardarApar(state.apar); reaplicarApar(); return render({ keepScroll: true });
+  }
   if (el.dataset.go) return go(el.dataset.go);
   if (el.dataset.q !== undefined) {
     const m = MODULES[modIndex(state.current)];
@@ -282,7 +307,8 @@ function actualizaLectura() {
   const total = document.documentElement.scrollHeight - window.innerHeight;
   const pct = state.current === AJUSTES || total <= 8 ? 0 : Math.min(100, Math.max(0, Math.round((window.scrollY / total) * 100)));
   barra.hidden = state.current === AJUSTES;
-  $('#pct').textContent = barra.hidden ? '' : `${pct} %`;
+  $('#pct').textContent = barra.hidden ? '' : `${state.current === PRACTICA ? 'Esta práctica' : 'Este módulo'}: ${pct} %`;
+  $('#pct').title = 'Lo que llevas leído de esta página (no del curso completo)';
   barra.firstElementChild.style.width = `${pct}%`;
   barra.setAttribute('aria-valuenow', String(pct));
 }
@@ -292,3 +318,10 @@ window.addEventListener('scroll', pideLectura, { passive: true });
 window.addEventListener('resize', pideLectura);
 new ResizeObserver(pideLectura).observe($('#contenido'));
 actualizaLectura();
+
+document.addEventListener('change', (e) => {
+  const k = e.target.dataset?.apsw;
+  if (!k) return;
+  state.apar = { ...state.apar, [k]: e.target.checked };
+  guardarApar(state.apar); reaplicarApar(); actualizaLectura();
+});

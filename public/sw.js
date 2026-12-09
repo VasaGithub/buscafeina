@@ -1,5 +1,5 @@
 // Service worker: la app abre al instante y sigue funcionando sin conexión.
-const CACHE = 'buscafeina-v1';
+const CACHE = 'buscafeina-v2';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'lib.js', 'i18n.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

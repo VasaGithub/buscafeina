@@ -234,3 +234,18 @@ pre { background: #f1ebe0; padding: 12px 14px; border-radius: 10px; overflow-x: 
   .pr-fila .fld, .pr-fila .grow { width: 100%; flex: 1 1 100%; } .pr-fila .fld label { flex: 1 1 auto; } .pr-fila .fld input { width: 100%; box-sizing: border-box; }
   .pr-x { min-width: 28px; padding: 0; }
 }
+
+/* Adaptativo: tablet, pantallas grandes, ventanas bajas y cambios de tamaño */
+:root { --topbar: 72px; }
+.layout { min-height: calc(100vh - var(--topbar)); min-height: calc(100dvh - var(--topbar)); }
+.side { top: var(--topbar); max-height: calc(100vh - var(--topbar)); max-height: calc(100dvh - var(--topbar)); }
+@media (min-width: 861px) and (max-width: 1100px) { .side { width: 250px; padding-inline: 10px; } .it { font-size: 1rem; padding: 10px 8px; } main { padding-inline: clamp(16px, 3vw, 32px); } }
+@media (min-width: 1500px) { html { font-size: 125%; } main { max-width: 1000px; } .side { width: 340px; } }
+@media (min-width: 1900px) { html { font-size: 137.5%; } main { max-width: 1160px; } }
+@media (max-height: 520px) { .topbar { position: static; } :root { --topbar: 0px; } .side { position: static; max-height: none; } }
+@media (max-height: 520px) and (max-width: 860px) { .side { position: fixed; } }
+@media (max-width: 400px) { html { font-size: 106%; } main { padding-inline: 14px; } .btn { padding-inline: 14px; } .pr-tab { padding-inline: 8px; } }
+@media (max-width: 860px) { main { max-width: none; } .layout { display: block; } }
+img, svg, video { max-width: 100%; height: auto; }
+pre { overflow-x: auto; max-width: 100%; }
+@media (max-width: 400px) { .tabla { display: block; overflow-x: auto; max-width: 100%; } .tabla th, .tabla td { padding: 6px 5px; } }

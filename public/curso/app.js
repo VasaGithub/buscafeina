@@ -267,3 +267,6 @@ initPracticum({
 });
 startSync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Si la ventana cambia de tamaño, el menú lateral se adapta: en pantallas anchas va fijo, en estrechas se cierra.
+window.matchMedia('(min-width: 861px)').addEventListener('change', () => closeMenu());

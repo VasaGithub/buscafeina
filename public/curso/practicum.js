@@ -307,6 +307,7 @@ export function initPracticum(ctx) {
   document.addEventListener('input', (e) => { if (e.target.classList?.contains('pr-in')) { leerForm(); totalesVivos(); } });
   document.addEventListener('change', (e) => { if (e.target.dataset?.prSel === 'mayor') { ui.mayor = e.target.value; ctx.rerender(); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarAyuda(); });
+  window.addEventListener('resize', cerrarAyuda);
   document.addEventListener('click', (e) => {
     const h = e.target.closest('[data-help]');
     if (h) { e.preventDefault(); if (helpBox && !helpBox.hidden && helpBox.dataset.for === h.dataset.help) cerrarAyuda(); else mostrarAyuda(h); return; }

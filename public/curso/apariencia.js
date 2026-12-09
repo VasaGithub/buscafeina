@@ -2,7 +2,7 @@
 export const KEY = 'curso:apariencia';
 export const DEFAULTS = { tema: 'auto', tamano: 'normal', contraste: false, espaciado: false, sencilla: false, quieto: false };
 export const TEMAS = ['auto', 'claro', 'oscuro'];
-export const TAMANOS = { pequeno: 0.9, normal: 1, grande: 1.2, enorme: 1.4 };
+export const TAMANOS = { pequeno: 0.75, normal: 1, grande: 1.2, enorme: 1.4 };
 
 export function normaliza(p) {
   const o = { ...DEFAULTS };

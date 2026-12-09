@@ -184,5 +184,10 @@ export const AYUDA = {
   "decision": [
     "Decisiones",
     "No todo en contabilidad es poner cifras: a veces hay que decidir qué hacer con un documento (corregirlo, reclamarlo, no registrarlo). Piensa qué dice la norma y qué consecuencias tiene cada opción."
-  ]
+  ],
+  "excel-formula": ["Fórmulas en la hoja","Una fórmula empieza siempre por <b>=</b>. Puedes sumar (+), restar (-), multiplicar (*) y dividir (/), y usar celdas: <b>=C2*0,21</b> multiplica por 0,21 lo que haya en C2. Los decimales van con coma. Si cambias C2, el resultado se recalcula solo: por eso en una hoja <b>no se escriben los resultados a mano</b>."],
+  "excel-suma": ["SUMA","<b>=SUMA(C2:C5)</b> suma todas las celdas desde C2 hasta C5. Los dos puntos significan «desde … hasta». Entre argumentos se usa el punto y coma (;)."],
+  "excel-si": ["SI","<b>=SI(condición; si se cumple; si no)</b>. Por ejemplo <b>=SI(E2>5;\"Sí\";\"No\")</b> escribe Sí cuando E2 es mayor que 5 y No en caso contrario. Los textos van entre comillas."],
+  "excel-redondear": ["REDONDEAR","<b>=REDONDEAR(número; decimales)</b> redondea. Con dinero se usan 2 decimales: <b>=REDONDEAR(B2*0,005;2)</b>. Sin redondear, los céntimos se acumulan y los totales pueden descuadrar."],
+  "excel-sumarsi": ["SUMAR.SI","<b>=SUMAR.SI(rango; criterio; rango_suma)</b> suma solo las filas que cumplen el criterio. Ejemplo: <b>=SUMAR.SI(A2:A7;\"Repercutido\";B2:B7)</b> suma de la columna B las filas donde la A pone Repercutido."]
 };

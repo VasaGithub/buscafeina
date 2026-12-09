@@ -143,3 +143,12 @@ export function conEstado(data, id, t) {
   return { ...resto, esc };
 }
 export const practicaCompleta = (data, escenarios) => escenarios.every((e) => todoHecho(e, estadoDe(data, e.id)));
+
+// ---- hojas de cálculo: data.esc[id].h[hojaId] = { raw: {celda: texto}, status: 'ok'|'ayuda' } ----
+export const hojaDe = (data, id, hid) => data?.esc?.[id]?.h?.[hid] || {};
+export const hojaHecha = (data, id, hid) => ['ok', 'ayuda'].includes(hojaDe(data, id, hid).status);
+export function conHoja(data, id, hid, valor) {
+  const base = conEstado(data, id, estadoDe(data, id));
+  const e = base.esc[id];
+  return { ...base, esc: { ...base.esc, [id]: { ...e, h: { ...(e.h || {}), [hid]: valor } } } };
+}

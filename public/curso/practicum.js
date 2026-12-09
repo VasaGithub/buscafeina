@@ -5,11 +5,13 @@ import { renderDoc, fmt } from './docs.js';
 import {
   parseImporte, parseCuenta, gradeAsiento, solucion, buildBooks, numeroEsperado, estadoDe, conEstado, estaHecha,
   cierreDesbloqueado, todoHecho, hechas, correosVisibles, tareaDe, pendientes, direccion, direccionPropia, practicaCompleta, r2,
+  hojaDe, hojaHecha, conHoja,
 } from './practicum-motor.js';
+import { crudo, evaluar, textoCelda, esError, expandir, colName, corregirHoja, aCsv } from './hoja.js';
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export const ui = { esc: null, tab: 'correo', open: null, drafts: {}, feedback: {}, pistas: {}, intentos: {}, mayor: '' };
+export const ui = { esc: null, tab: 'correo', open: null, drafts: {}, feedback: {}, pistas: {}, intentos: {}, mayor: '', hojas: {}, hojaFb: {}, hojaInt: {}, hojaPista: {} };
 let AY = AYUDA;
 let EMP = null; // empresa abierta
 let ctxData = () => ({});
@@ -39,6 +41,7 @@ function selectorHtml(data) {
       <p class="pr-sec">${esc(e.empresa.sector)} · ${esc(e.empresa.ciudad)} · ${esc(e.periodo)}</p></div></div>
       <p>${esc(e.resumen)}</p>
       <p class="pr-sec"><b>Con lo que te vas a encontrar:</b></p><ul class="pr-tags">${e.problemas.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+      <p class="pr-sec">Hojas de Excel: ${e.hojas.filter((h) => hojaHecha(data, e.id, h.id)).length} de ${e.hojas.length}</p>
       <p class="pr-prog"><b>${fin ? 'Completada' : `${n} de ${total} tareas`}</b><span class="bar" aria-hidden="true"><i style="width:${Math.round((n / total) * 100)}%"></i></span></p>
       <p><button type="button" class="btn ${fin ? 'btn-soft' : 'btn-primary'}" data-pr="empresa:${e.id}">${fin ? 'Volver a entrar' : n ? 'Continuar' : 'Entrar en la empresa'}</button></p></article>`;
   }).join('');
@@ -192,10 +195,10 @@ function manualHtml() {
 
 function oficinaHtml(est) {
   const books = buildBooks(EMP, est);
-  const tabs = [['correo', 'Correo'], ['archivo', 'Archivo'], ['diario', 'Diario'], ['mayor', 'Mayor'], ['balance', 'Balance'], ['manual', 'Manual']];
+  const tabs = [['correo', 'Correo'], ['archivo', 'Archivo'], ['diario', 'Diario'], ['mayor', 'Mayor'], ['balance', 'Balance'], ['excel', 'Excel'], ['manual', 'Manual']];
   const np = pendientes(EMP, est);
   const cuerpo = ui.tab === 'correo' ? correoHtml(est) : ui.tab === 'archivo' ? archivoHtml()
-    : ui.tab === 'diario' ? diarioHtml(books) : ui.tab === 'mayor' ? mayorHtml(books) : ui.tab === 'balance' ? balanceHtml(books) : manualHtml();
+    : ui.tab === 'diario' ? diarioHtml(books) : ui.tab === 'mayor' ? mayorHtml(books) : ui.tab === 'balance' ? balanceHtml(books) : ui.tab === 'excel' ? excelHtml() : manualHtml();
   const ok = EMP.tareas.filter((t) => est[t.id]?.status === 'ok').length;
   const fin = todoHecho(EMP, est) ? `<div class="pr-fin" role="status"><span class="chip ok">¡Empresa completada!</span><p>Has contabilizado ${EMP.tareas.length} encargos de ${esc(EMP.empresa.nombre)}: ${ok} resueltos por ti y ${EMP.tareas.length - ok} con ayuda. Puedes revisar el Diario y el Balance como lo haría una gestoría, o probar otra empresa.</p></div>` : '';
   return `<div class="of pr-cuerpo" data-practica><div class="of-barra"><span class="of-logo" aria-hidden="true">${inicial(EMP.empresa.nombre)}</span>
@@ -208,6 +211,57 @@ function oficinaHtml(est) {
   <p class="pr-pie"><button type="button" class="btn btn-soft" data-pr="reset">Empezar esta empresa de cero</button></p>
   <div class="fuentes"><p>Todos los datos son ficticios. Los nombres de las cuentas son los del Plan General de Contabilidad (BOE). Es un ejercicio de aprendizaje: en un trabajo real, contrasta los criterios con tu asesor.</p></div></div>`;
 }
+
+
+// ---------- hojas de cálculo ----------
+const hk = (h) => `${EMP.id}:${h.id}`;
+const escritasDe = (h) => (ui.hojas[hk(h)] ||= { ...(hojaDe(ctxData(), EMP.id, h.id).raw || {}) });
+const celdaTxt = (v) => (v === '' ? '' : textoCelda(v));
+
+function hojaHtml(h) {
+  const hecha = hojaHecha(ctxData(), EMP.id, h.id);
+  const est = hojaDe(ctxData(), EMP.id, h.id);
+  const escritas = escritasDe(h);
+  const ev = evaluar(crudo(h, escritas));
+  const ed = new Set(expandir(h.editable));
+  const ncols = Math.max(...h.filas.map((f) => f.length));
+  const fb = ui.hojaFb[hk(h)];
+  const np = ui.hojaPista[hk(h)] || 0;
+  const intentos = ui.hojaInt[hk(h)] || 0;
+  const cab = `<tr><th class="hn"></th>${Array.from({ length: ncols }, (_, c) => `<th class="hn">${colName(c)}</th>`).join('')}</tr>`;
+  const filas = h.filas.map((fila, r) => `<tr><th class="hn">${r + 1}</th>${Array.from({ length: ncols }, (_, c) => {
+    const a = `${colName(c)}${r + 1}`;
+    const v = ev.__get(a);
+    const cls = `hc ${r === 0 ? 'hh' : ''} ${typeof v === 'number' ? 'n' : ''} ${esError(v) ? 'err' : ''}`;
+    if (ed.has(a)) return `<td class="${cls} ed"><input data-hc="${a}" value="${esc(celdaTxt(v))}" aria-label="Celda ${a}" autocomplete="off" spellcheck="false"></td>`;
+    return `<td class="${cls} lock" data-hv="${a}">${esc(celdaTxt(v))}</td>`;
+  }).join('')}</tr>`).join('');
+  return `<section class="of-erp hoja" data-h="${h.id}"><div class="of-erp-barra"><b>Hoja de cálculo</b> · ${esc(h.titulo)} ${h.ayudas.map(qm).join(' ')}</div>
+    <div class="of-erp-cuerpo"><p class="pr-resumen"><b>Tu encargo:</b> ${esc(h.resumen)}</p>
+    <p class="hf"><b data-hf-ref>—</b> <span data-hf-txt>Pulsa una celda blanca para escribir. Las celdas grises no se pueden cambiar.</span></p>
+    <div class="hscroll"><table class="hoja-t"><thead>${cab}</thead><tbody>${filas}</tbody></table></div>
+    ${hecha ? `<div class="pr-ok" role="status"><b>${est.status === 'ayuda' ? 'Resuelta con la solución.' : '¡Correcto!'}</b><p>${h.why}</p></div>` : ''}
+    ${fb && !hecha ? `<div class="pr-fb" role="status"><b>Todavía no</b><ul>${fb.fallos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${np && !hecha ? `<ol class="pr-pistas">${h.pistas.slice(0, np).map((p) => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
+    <p class="pr-botones">${hecha ? '' : `<button type="button" class="btn btn-primary" data-pr="hcheck:${h.id}">Comprobar</button>
+      <button type="button" class="btn btn-soft" data-pr="hpista:${h.id}" ${np >= h.pistas.length ? 'disabled' : ''}>Dame una pista (${np}/${h.pistas.length})</button>
+      ${intentos >= 2 ? `<button type="button" class="btn btn-soft" data-pr="hsol:${h.id}">Ver la solución</button>` : ''}`}
+      <button type="button" class="btn btn-soft" data-pr="hcsv:${h.id}">Descargar para abrir en Excel (.csv)</button>
+      <button type="button" class="btn btn-soft" data-pr="hreset:${h.id}">Borrar lo escrito</button></p></div></section>`;
+}
+function excelHtml() {
+  const hechas_ = EMP.hojas.filter((h) => hojaHecha(ctxData(), EMP.id, h.id)).length;
+  return `<h2 class="sec">Hojas de cálculo de la empresa</h2>
+  <p>Una parte del trabajo contable se hace en Excel (o en LibreOffice Calc). Aquí tienes hojas como las de una oficina: escribe <b>fórmulas</b> en las celdas blancas, que empiezan por <b>=</b>, y comprueba el resultado. Las fórmulas están en español (SUMA, SI…), con punto y coma entre argumentos y coma decimal. <button type="button" class="qm" data-help="excel-formula" aria-label="Ayuda: fórmulas">?</button></p>
+  <p><b>${hechas_} de ${EMP.hojas.length} hojas resueltas.</b></p>
+  ${EMP.hojas.map(hojaHtml).join('')}`;
+}
+function refrescarHoja(h, cont) {
+  const ev = evaluar(crudo(h, escritasDe(h)));
+  cont.querySelectorAll('[data-hv]').forEach((el) => { const v = ev.__get(el.dataset.hv); el.textContent = celdaTxt(v); el.classList.toggle('err', esError(v)); el.classList.toggle('n', typeof v === 'number'); });
+  cont.querySelectorAll('input[data-hc]').forEach((el) => { if (el !== document.activeElement) { const v = ev.__get(el.dataset.hc); el.value = celdaTxt(v); el.parentElement.classList.toggle('err', esError(v)); } });
+}
+const hojaDeEl = (el) => { const cont = el.closest('.hoja'); return cont && EMP ? { cont, h: EMP.hojas.find((x) => x.id === cont.dataset.h) } : {}; };
 
 export function renderPracticum(data = {}) {
   EMP = ui.esc ? escenario(ui.esc) : null;
@@ -280,7 +334,31 @@ export function initPracticum(ctx) {
     const next = conEstado(data, EMP.id, est);
     ctx.setData(next, practicaCompleta(next, ESCENARIOS));
   };
-  document.addEventListener('input', (e) => { if (e.target.classList?.contains('pr-in')) { leerForm(); totalesVivos(); } });
+  const guardarHoja = (h, status) => {
+    const data = ctx.getData();
+    const next = conHoja(data, EMP.id, h.id, { raw: { ...escritasDe(h) }, ...(status ? { status } : { status: hojaDe(data, EMP.id, h.id).status }) });
+    ctx.setData(next, practicaCompleta(next, ESCENARIOS));
+  };
+  document.addEventListener('focusin', (e) => {
+    const a = e.target.dataset?.hc; if (!a) return;
+    const { cont, h } = hojaDeEl(e.target); if (!h) return;
+    const r = escritasDe(h)[a];
+    e.target.value = r === undefined ? '' : String(r);
+    cont.querySelector('[data-hf-ref]').textContent = a;
+    cont.querySelector('[data-hf-txt]').textContent = r ? String(r) : 'vacía';
+  });
+  document.addEventListener('focusout', (e) => { const { cont, h } = hojaDeEl(e.target); if (h && e.target.dataset?.hc) refrescarHoja(h, cont); });
+  document.addEventListener('input', (e) => {
+    const a = e.target.dataset?.hc;
+    if (a) {
+      const { cont, h } = hojaDeEl(e.target); if (!h) return;
+      escritasDe(h)[a] = e.target.value;
+      cont.querySelector('[data-hf-txt]').textContent = e.target.value || 'vacía';
+      refrescarHoja(h, cont);
+      return;
+    }
+ if (e.target.classList?.contains('pr-in')) { leerForm(); totalesVivos(); } });
+  document.addEventListener('change', (e) => { if (e.target.dataset?.hc) { const { h } = hojaDeEl(e.target); if (h) guardarHoja(h); } });
   document.addEventListener('change', (e) => { if (e.target.dataset?.prSel === 'mayor') { ui.mayor = e.target.value; ctx.rerender(); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarAyuda(); });
   window.addEventListener('resize', cerrarAyuda);
@@ -295,6 +373,20 @@ export function initPracticum(ctx) {
     if (acc === 'salir') { ui.esc = null; EMP = null; ui.open = null; return ctx.rerender(true); }
     if (!EMP) return;
     const est = estadoDe(ctx.getData(), EMP.id);
+    if (['hcheck', 'hpista', 'hsol', 'hcsv', 'hreset'].includes(acc)) {
+      const h = EMP.hojas.find((x) => x.id === arg); if (!h) return;
+      if (acc === 'hpista') { ui.hojaPista[hk(h)] = Math.min((ui.hojaPista[hk(h)] || 0) + 1, h.pistas.length); return ctx.rerender(); }
+      if (acc === 'hreset') { ui.hojas[hk(h)] = {}; delete ui.hojaFb[hk(h)]; guardarHoja(h, undefined); return ctx.rerender(); }
+      if (acc === 'hsol') { ui.hojas[hk(h)] = { ...h.solucion }; guardarHoja(h, 'ayuda'); return ctx.rerender(); }
+      if (acc === 'hcsv') {
+        const blob = new Blob(['\ufeff' + aCsv(h, escritasDe(h))], { type: 'text/csv;charset=utf-8' });
+        const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = `${EMP.id}-${h.id}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); return;
+      }
+      const res = corregirHoja(h, escritasDe(h));
+      ui.hojaFb[hk(h)] = res;
+      if (res.ok) guardarHoja(h, 'ok'); else ui.hojaInt[hk(h)] = (ui.hojaInt[hk(h)] || 0) + 1;
+      return ctx.rerender();
+    }
     if (acc !== 'choice') leerForm();
     const t = tareaAbierta();
     if (acc === 'tab') { ui.tab = arg; ui.open = null; return ctx.rerender(true); }

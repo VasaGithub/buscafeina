@@ -66,5 +66,7 @@ export default {
       why: 'Corregir sobre la respuesta anterior es más rápido y conserva el contexto. La primera respuesta es un borrador.',
     },
   ],
-  sources: [],
+  sources: [
+    { label: 'BOE · Plan General de Contabilidad (Real Decreto 1514/2007), cuadro de cuentas', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-19884', checked: '2026-12-09' },
+  ],
 };

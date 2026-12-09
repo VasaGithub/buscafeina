@@ -29,9 +29,10 @@
 - Modelo 303: casillas 07 a 09 para el 21 %, 28 a 39 para el soportado deducible, 71 para el resultado (instrucciones 2026 de la AEAT).
 - AEPD: minimización, finalidad y control humano (resumen de recomendaciones sobre IA generativa).
 
+- Plan General de Contabilidad (Real Decreto 1514/2007, BOE-A-2007-19884, texto consolidado leído el 9-12-2026): comprobadas una a una las cuentas usadas en el curso: 400, 410, 472, 477, 4700, 4750, 4751, 572, 600, 601, 623, 624, 626, 628, 640 y 700. Todas existen con el nombre y el uso que se explican (en 472, 477 y 4751 el curso abrevia «Hacienda Pública» como «H.P.»).
+
 ## Lo que NO se ha podido comprobar (y cómo se ha tratado)
 
-- **Nombres exactos de las cuentas del Plan General Contable** (601, 623, 624, 626, 628, 472, 477, 4750…): el cuadro de cuentas del BOE no se pudo leer entero. Se usan los nombres habituales del PGC, que conviene revisar contra el BOE antes de dar el curso por definitivo.
 - **Asignación base/cuota dentro de cada grupo de casillas del 303** y casillas de totales: no confirmadas en la fuente; el curso solo cita los grupos confirmados.
 - **Años de conservación de facturas**: el Reglamento remite a la Ley General Tributaria; no se afirma ningún número.
 - **Convocatorias abiertas** de los cursos de Femxa/SEPE: cambian; el curso avisa de que hay que comprobarlas.

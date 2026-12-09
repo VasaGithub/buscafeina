@@ -57,7 +57,7 @@ export default {
       id: 'p1',
       tipo: 'marcar',
       titulo: 'Revisa la carpeta antes de enviarla',
-      enunciado: 'Esta es la carpeta del 3T de Talleres Ejemplo Anoia. Pulsa los dos elementos que NO se deberían enviar tal cual y comprueba.',
+      enunciado: 'Esta es la carpeta del 3T de Talleres Boixader. Pulsa los dos elementos que NO se deberían enviar tal cual y comprueba.',
       docs: ['T-ENVIO'],
       correctas: ['row-2', 'row-3'],
       why: 'Faltan los extractos de <b>julio y agosto</b> (hay que enviar todos los meses del trimestre) y la <b>factura 2026-034 está incompleta</b> (sin fecha ni domicilio, ver módulo 1): hay que corregirla antes.',

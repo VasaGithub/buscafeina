@@ -9,8 +9,8 @@ test('detecta términos técnicos, con las expresiones largas primero', () => {
   assert.deepEqual(textos('El IVA soportado se resta del IVA repercutido.'), ['IVA soportado', 'IVA repercutido']);
   assert.deepEqual(textos('Real Decreto-ley 43/2026 y Real Decreto 238/2026'), ['Real Decreto-ley', 'Real Decreto']);
   assert.deepEqual(textos('Presenta el modelo 303 en la AEAT'), ['modelo 303', 'AEAT']);
-  assert.deepEqual(textos('Talleres Ejemplo Anoia, S.L.'), ['S.L.']);
-  assert.deepEqual(textos('Asesoría Modelo, S.L.P.'), ['S.L.P.']);
+  assert.deepEqual(textos('Talleres Boixader, S.L.'), ['S.L.']);
+  assert.deepEqual(textos('Asesoría Casals, S.L.P.'), ['S.L.P.']);
 });
 
 test('no marca palabras corrientes ni trozos de otras palabras', () => {

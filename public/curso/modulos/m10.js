@@ -59,7 +59,7 @@ export default {
       id: 'p2',
       tipo: 'numero',
       titulo: 'El Debe de la cuenta de clientes',
-      enunciado: 'Se emite la factura 2026-033 a Instalaciones Demo (1.500 € más IVA al 21 %). ¿Cuánto va al Debe de la cuenta 430 Clientes, en euros?',
+      enunciado: 'Se emite la factura 2026-033 a Instalaciones Soler (1.500 € más IVA al 21 %). ¿Cuánto va al Debe de la cuenta 430 Clientes, en euros?',
       docs: ['E3'],
       answer: 1815,
       why: 'El cliente debe el <b>total</b>: 1.500,00 + 315,00 de IVA = <b>1.815,00 €</b>. Al Haber irían 1.500 € en la 705 y 315 € en la 477.',

@@ -26,7 +26,7 @@ export default {
     },
     {
       h: 'El caso que usaremos en todo el curso',
-      html: `<p><b>Talleres Ejemplo Anoia, S.L.</b> es un taller metálico <b>inventado</b> de Igualada. Trabajaremos con sus facturas y su banco del <b>tercer trimestre de 2026</b>. Los documentos son reales en formato y contenido, pero los nombres, NIF, direcciones e importes son <b>ficticios</b>: nada de lo que verás corresponde a una empresa o persona real.</p>
+      html: `<p><b>Talleres Boixader, S.L.</b> es un taller metálico <b>inventado</b> de Igualada. Trabajaremos con sus facturas y su banco del <b>tercer trimestre de 2026</b>. Los documentos son reales en formato y contenido, pero los nombres, NIF, direcciones e importes son <b>ficticios</b>: nada de lo que verás corresponde a una empresa o persona real.</p>
 <p class="aviso">Cada documento lleva la marca «EJEMPLO · DATOS FICTICIOS». Es una buena costumbre: así nunca se confunde un ejemplo con un documento verdadero.</p>`,
     },
     {
@@ -72,7 +72,7 @@ export default {
       id: 'p1',
       tipo: 'marcar',
       titulo: 'Revisa una factura antes de contabilizarla',
-      enunciado: 'Esta factura emitida por Talleres Ejemplo Anoia tiene fallos. Pulsa sobre todos los campos que están mal o faltan y luego comprueba.',
+      enunciado: 'Esta factura emitida por Talleres Boixader tiene fallos. Pulsa sobre todos los campos que están mal o faltan y luego comprueba.',
       docs: ['F-ERR'],
       correctas: ['fecha', 'receptor-dom', 'cuota', 'total'],
       why: 'Falta la <b>fecha de expedición</b> y el <b>domicilio del cliente</b> (artículo 6 del Real Decreto 1619/2012). Además la <b>cuota está mal calculada</b>: el 21 % de 2.000 € son 420 €, no 400 €, y por eso el <b>total</b> también es incorrecto (debería ser 2.420 €).',

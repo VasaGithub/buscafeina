@@ -59,7 +59,7 @@ export default {
       id: 'p3',
       tipo: 'numero',
       titulo: 'Lo que queda por pagar de una factura',
-      enunciado: 'El banco ha cargado 1.200 € al pagar la factura 2026/0412 de Suministros Industriales Demo. ¿Cuánto queda pendiente de pagar de esa factura, en euros?',
+      enunciado: 'El banco ha cargado 1.200 € al pagar la factura 2026/0412 de Suministros Industriales Camps. ¿Cuánto queda pendiente de pagar de esa factura, en euros?',
       docs: ['R1'],
       answer: 10,
       why: 'La factura es de 1.210 € (1.000 + 210 de IVA) y se pagaron 1.200: <b>10,00 €</b> de diferencia que hay que aclarar con el proveedor (descuento, error o resto pendiente).',

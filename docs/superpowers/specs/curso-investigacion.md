@@ -15,7 +15,7 @@
 
 ## Qué se ha adoptado
 
-1. Un **caso único y coherente** (Talleres Ejemplo Anoia, 3T 2026) que atraviesa los ocho módulos: las mismas facturas sirven para contabilizar, conciliar, usar IA y cerrar el IVA.
+1. Un **caso único y coherente** (Talleres Boixader, 3T 2026) que atraviesa los ocho módulos: las mismas facturas sirven para contabilizar, conciliar, usar IA y cerrar el IVA.
 2. **Documentos con el aspecto real** (factura recibida y emitida, rectificativa, factura con QR y «VERI*FACTU», extracto bancario, libros, diario, hoja de IVA, conversaciones con IA) y la marca «EJEMPLO · DATOS FICTICIOS».
 3. **Datos ficticios deliberados**: NIF del tipo B-0000000x, direcciones y cuentas inventadas. Un test impide que aparezca un NIF que no parezca ficticio.
 4. **Ejercicios con corrección**: marcar fallos en un documento y calcular cifras. Las explicaciones citan el artículo.
@@ -35,6 +35,8 @@
 
 - Conservación de facturas (leído en el BOE el 9-12-2026): RD 1619/2012 art. 19 (conservar durante el plazo de la LGT); LGT art. 66 (prescripción a los cuatro años) y art. 66 bis.2 (diez años para comprobar bases, cuotas y deducciones pendientes); Código de Comercio art. 30 (seis años desde el último asiento).
 - Práctica final: nombres de cuentas y grupos del PGC (RD 1514/2007, leído en el BOE); datos y empresa ficticios. No incluye nóminas ni retenciones (tipos sin verificar). No se cita el real decreto del PGC de PYMES ni sus umbrales.
+
+- Prácticas por empresa (comprobado en el BOE): cuentas del PGC usadas (570, 608, 606, 217, 438, 520, 170, 662, 625, 627, 631, 626); LIVA art. 20.Uno.16º (seguros exentos) y 18º (operaciones financieras exentas), art. 75.Dos (pagos anticipados: el IVA se devenga al cobro) y art. 80 (modificación de la base por descuentos y devoluciones).
 
 ## Lo que NO se ha podido comprobar (y cómo se ha tratado)
 

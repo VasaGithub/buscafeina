@@ -53,7 +53,7 @@ export default {
     },
     {
       h: 'Qué toca a la empresa del caso',
-      html: `<p>Talleres Ejemplo Anoia, S.L. es una sociedad. En el caso del curso (ficticio) damos por hecho que tributa así:</p>
+      html: `<p>Talleres Boixader, S.L. es una sociedad. En el caso del curso (ficticio) damos por hecho que tributa así:</p>
 <ul>
 <li><b>Impuesto sobre Sociedades</b> por sus beneficios (modelos 200 y 202, módulo 1).</li>
 <li><b>IVA en régimen general</b>, con el modelo 303 trimestral (módulo 7).</li>

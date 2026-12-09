@@ -64,7 +64,7 @@ export default {
     },
   ],
   example: {
-    html: `<p>Te llega una factura de <b>Asesoría Modelo</b> por el asesoramiento mensual. Con las tres preguntas: es un <b>servicio</b> de un profesional (62x → 623), se debe a un <b>acreedor</b> (410) y lleva <b>IVA soportado</b> (472). En el siguiente módulo verás cómo se reparte entre Debe y Haber.</p>`,
+    html: `<p>Te llega una factura de <b>Asesoría Casals</b> por el asesoramiento mensual. Con las tres preguntas: es un <b>servicio</b> de un profesional (62x → 623), se debe a un <b>acreedor</b> (410) y lleva <b>IVA soportado</b> (472). En el siguiente módulo verás cómo se reparte entre Debe y Haber.</p>`,
   },
   quiz: [
     {

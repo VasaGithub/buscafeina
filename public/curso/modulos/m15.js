@@ -48,7 +48,7 @@ export default {
       id: 'p2',
       tipo: 'numero',
       titulo: 'Un cobro del banco',
-      enunciado: 'El cliente Carrocerías Modelo paga la factura de 4.840 €. ¿Qué importe va al Debe de la cuenta 572 Bancos, en euros?',
+      enunciado: 'El cliente Carrocerías Pujol paga la factura de 4.840 €. ¿Qué importe va al Debe de la cuenta 572 Bancos, en euros?',
       docs: ['E1'],
       answer: 4840,
       why: 'Entra dinero en el banco: <b>572 al Debe por 4.840 €</b> y 430 Clientes al Haber por el mismo importe, porque el cliente ya no nos debe nada.',

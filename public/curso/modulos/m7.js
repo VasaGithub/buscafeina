@@ -17,7 +17,7 @@ export default {
     },
     {
       h: 'Los libros del trimestre',
-      html: `<p>Estas son las facturas emitidas y recibidas por Talleres Ejemplo Anoia entre julio y septiembre de 2026:</p>
+      html: `<p>Estas son las facturas emitidas y recibidas por Talleres Boixader entre julio y septiembre de 2026:</p>
 <div class="docslot" data-doc="T-EMITIDAS"></div>
 <div class="docslot" data-doc="T-RECIBIDAS"></div>`,
     },

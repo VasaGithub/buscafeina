@@ -1,224 +1,188 @@
-// Datos de la práctica final: eres la contable de «Talleres Ejemplo Anoia, S.L.» (empresa FICTICIA).
-// Septiembre de 2026. Todos los importes, NIF, bancos y nombres son inventados.
-// Los nombres de las cuentas son los del Plan General de Contabilidad (Real Decreto 1514/2007).
+// Datos comunes de las prácticas: plan de cuentas (nombres del PGC, Real Decreto 1514/2007), ayudas «?» y utilidades.
+// Todo lo demás (empresas, documentos, tareas) está en escenarios/.
 
-export const CUENTAS = [
-  ['100', 'Capital social'],
-  ['129', 'Resultado del ejercicio'],
-  ['400', 'Proveedores'],
-  ['410', 'Acreedores por prestaciones de servicios'],
-  ['430', 'Clientes'],
-  ['4700', 'Hacienda Pública, deudora por IVA'],
-  ['4750', 'Hacienda Pública, acreedora por IVA'],
-  ['4751', 'Hacienda Pública, acreedora por retenciones practicadas'],
-  ['472', 'Hacienda Pública, IVA soportado'],
-  ['477', 'Hacienda Pública, IVA repercutido'],
-  ['570', 'Caja, euros'],
-  ['572', 'Bancos e instituciones de crédito c/c vista, euros'],
-  ['600', 'Compras de mercaderías'],
-  ['601', 'Compras de materias primas'],
-  ['621', 'Arrendamientos y cánones'],
-  ['622', 'Reparaciones y conservación'],
-  ['623', 'Servicios de profesionales independientes'],
-  ['624', 'Transportes'],
-  ['626', 'Servicios bancarios y similares'],
-  ['628', 'Suministros'],
-  ['629', 'Otros servicios'],
-  ['640', 'Sueldos y salarios'],
-  ['700', 'Ventas de mercaderías'],
-  ['705', 'Prestaciones de servicios'],
-];
-export const nombreCuenta = (n) => CUENTAS.find((c) => c[0] === n)?.[1] || '';
+export const PLAN = [["100","Capital social"],["129","Resultado del ejercicio"],["170","Deudas a largo plazo con entidades de crédito"],["217","Equipos para procesos de información"],["400","Proveedores"],["410","Acreedores por prestaciones de servicios"],["430","Clientes"],["438","Anticipos de clientes"],["4700","Hacienda Pública, deudora por IVA"],["4750","Hacienda Pública, acreedora por IVA"],["472","Hacienda Pública, IVA soportado"],["477","Hacienda Pública, IVA repercutido"],["520","Deudas a corto plazo con entidades de crédito"],["570","Caja, euros"],["572","Bancos e instituciones de crédito c/c vista, euros"],["600","Compras de mercaderías"],["601","Compras de materias primas"],["606","Descuentos sobre compras por pronto pago"],["608","Devoluciones de compras y operaciones similares"],["621","Arrendamientos y cánones"],["622","Reparaciones y conservación"],["623","Servicios de profesionales independientes"],["624","Transportes"],["625","Primas de seguros"],["626","Servicios bancarios y similares"],["627","Publicidad, propaganda y relaciones públicas"],["628","Suministros"],["629","Otros servicios"],["631","Otros tributos"],["662","Intereses de deudas"],["700","Ventas de mercaderías"],["705","Prestaciones de servicios"]];
+export const nombreCuenta = (n) => PLAN.find((c) => c[0] === n)?.[1] || '';
+export const cuentasDe = (numeros) => PLAN.filter((c) => numeros.includes(c[0]));
 
-// Saldos a 31/08/2026 (lo ya contabilizado antes de empezar). Suman lo mismo en Debe y en Haber.
-export const APERTURA = {
-  debe: { 572: 12500, 430: 7865, 472: 336, 601: 1000, 628: 600 },
-  haber: { 100: 12500, 400: 1210, 410: 726, 705: 6500, 477: 1365 },
-};
-
-const mov = (fecha, concepto, importe) => ({
+/** Un movimiento del extracto bancario, como documento adjunto. */
+export const movDoc = (fecha, concepto, importe, banco = 'Cuenta ES00 0000 0000 0000 0000 0000 (ficticia)') => ({
   tipo: 'tabla',
-  data: { titulo: 'Extracto bancario · un movimiento', sub: 'Cuenta ES00 0000 0000 0000 0000 0000 (ficticia)', cols: ['Fecha', 'Concepto', 'Importe'], filas: [[fecha, concepto, importe]] },
+  data: { titulo: 'Extracto bancario · un movimiento', sub: banco, cols: ['Fecha', 'Concepto', 'Importe'], filas: [[fecha, concepto, importe]] },
 });
 
-export const SALDO_EXTRACTO = 17826.6;
-
-// Cada tarea: asiento (hay que construirlo), decision (hay que elegir qué hacer) o numero (hay que calcular).
-// «c» son las cuentas aceptadas para esa línea; «label» describe la línea sin dar la cuenta.
-export const TAREAS = [
-  // ---- Fase 1: documentos del mes ----
-  {
-    id: 'd1', fase: 'documentos', tipo: 'asiento', fecha: '02/09',
-    titulo: 'Factura recibida de Transportes Demo',
-    resumen: 'Llega una factura del transportista. Contabilízala el día de su fecha.',
-    docs: ['R3'], ayudas: ['doc-recibida', 'bien-servicio', 'iva-soportado'],
-    lineas: [{ c: ['624'], d: 450, label: 'el gasto de transporte' }, { c: ['472'], d: 94.5, label: 'el IVA soportado' }, { c: ['410'], h: 544.5, label: 'la deuda con el transportista' }],
-    pistas: ['Es un servicio de transporte: el gasto se anota en una cuenta del grupo 6.', 'La factura lleva 94,50 € de IVA: es IVA que la empresa podrá deducir.', 'Lo que se debe al transportista es el total (base más IVA). Como es un servicio, no un material, va a la cuenta de acreedores por prestaciones de servicios.'],
-    why: 'Gasto (624) y IVA soportado (472) al Debe; la deuda total con el acreedor (410) al Haber. Debe 544,50 = Haber 544,50.',
-  },
-  {
-    id: 'd2', fase: 'documentos', tipo: 'asiento', fecha: '18/09',
-    titulo: 'Factura emitida a Instalaciones Demo',
-    resumen: 'Tu empresa emite una factura por un mantenimiento anual. Contabiliza la venta.',
-    docs: ['E3'], ayudas: ['doc-emitida', 'iva-repercutido'],
-    lineas: [{ c: ['430'], d: 1815, label: 'lo que debe el cliente' }, { c: ['705'], h: 1500, label: 'el ingreso por el servicio' }, { c: ['477'], h: 315, label: 'el IVA repercutido' }],
-    pistas: ['El cliente todavía no ha pagado: nos debe el total, y eso va a una cuenta de clientes.', 'El servicio prestado es un ingreso (grupo 7). El IVA que cobras al cliente es del Estado, no tuyo.', 'Debe: 430 por el total. Haber: el ingreso por la base y el IVA repercutido por la cuota.'],
-    why: 'El cliente nos debe 1.815 € (430 al Debe). Se reconocen 1.500 € de ingreso (705) y 315 € de IVA repercutido (477) al Haber.',
-  },
-  {
-    id: 'd3', fase: 'documentos', tipo: 'asiento', fecha: '30/09',
-    titulo: 'Factura recibida de Asesoría Modelo',
-    resumen: 'Llega la factura del asesoramiento mensual. Contabilízala.',
-    docs: ['R4'], ayudas: ['doc-recibida', 'bien-servicio', 'iva-soportado'],
-    lineas: [{ c: ['623'], d: 300, label: 'el gasto de asesoría' }, { c: ['472'], d: 63, label: 'el IVA soportado' }, { c: ['410'], h: 363, label: 'la deuda con la asesoría' }],
-    pistas: ['El asesoramiento es un servicio de un profesional independiente.', 'Un profesional independiente tiene su propia cuenta en el grupo 6 (subgrupo 62).', 'Total a deber: 300 + 63 de IVA.'],
-    why: 'Gasto de profesional (623) y IVA soportado (472) al Debe; la deuda con el acreedor (410) al Haber por 363 €.',
-  },
-  {
-    id: 'd4', fase: 'documentos', tipo: 'decision', fecha: '',
-    titulo: 'Una factura que iba a salir con errores',
-    resumen: 'Antes de enviarla a un cliente, revisas la factura 2026-034 que ha preparado un compañero. Decide qué haces.',
-    docs: ['F-ERR'], ayudas: ['decision-erronea', 'doc-emitida'],
-    opciones: [
-      'Contabilizarla tal cual, que el cliente ya se dará cuenta',
-      'No enviarla ni contabilizarla: pedir que se corrija (fecha, domicilio del cliente y cuota del IVA) y contabilizar la versión correcta',
-      'Contabilizarla solo por la base, sin IVA',
-      'Borrarla y no hacer nada más',
-    ],
-    correcta: 1,
-    pistas: ['Revisa primero qué datos obligatorios faltan (módulo 1).', 'Una factura con la cuota mal calculada y sin fecha no se puede enviar tal cual.', 'La solución es corregir antes de emitir, no esconder el error.'],
-    why: 'Falta la <b>fecha</b> y el <b>domicilio del cliente</b>, y la <b>cuota está mal</b>: el 21 % de 2.000 € son 420 €, no 400 €. Se corrige antes de emitirla y se contabiliza la versión correcta. En esta práctica no hay asiento para ella.',
-  },
-  // ---- Fase 2: movimientos del banco ----
-  {
-    id: 'b1', fase: 'banco', tipo: 'asiento', fecha: '02/09',
-    titulo: 'Cobro de Carrocerías Modelo',
-    resumen: 'El cliente paga por transferencia la factura 2026-031.',
-    docs: [mov('02/09', 'TRANSF. CARROCERIAS MODELO · FRA 2026-031', 4840), 'E1'], ayudas: ['doc-extracto', 'cobro'],
-    lineas: [{ c: ['572'], d: 4840, label: 'el dinero que entra en el banco' }, { c: ['430'], h: 4840, label: 'la deuda del cliente que desaparece' }],
-    pistas: ['Entra dinero: el banco aumenta, y el banco se anota en la cuenta 572.', 'El cliente ya no debe nada: la cuenta de clientes disminuye.', 'Debe 572, Haber 430, mismo importe.'],
-    why: 'Entra dinero (572 al Debe) y el cliente deja de deber (430 al Haber).',
-  },
-  {
-    id: 'b2', fase: 'banco', tipo: 'asiento', fecha: '05/09',
-    titulo: 'Recibo de Energía Ejemplo',
-    resumen: 'El banco cobra el recibo de la factura E-88213 (agosto), que ya está contabilizada.',
-    docs: [mov('05/09', 'RECIBO ENERGIA EJEMPLO · FRA E-88213', -726), 'R2'], ayudas: ['doc-extracto', 'pago', 'bien-servicio'],
-    lineas: [{ c: ['410'], d: 726, label: 'la deuda que se cancela' }, { c: ['572'], h: 726, label: 'el dinero que sale del banco' }],
-    pistas: ['La factura ya se anotó en agosto: ahora solo se paga la deuda.', 'La electricidad es un servicio: la deuda está en la misma cuenta de acreedores donde se anotó.', 'Debe: la deuda con el acreedor (410). Haber: el banco.'],
-    why: 'Se cancela la deuda (410 al Debe) y sale dinero (572 al Haber). El gasto y el IVA ya se contabilizaron al recibir la factura.',
-  },
-  {
-    id: 'b3', fase: 'banco', tipo: 'asiento', fecha: '10/09',
-    titulo: 'Pago a Transportes Demo',
-    resumen: 'Pagas la factura T-2217 que contabilizaste al principio de la práctica.',
-    docs: [mov('10/09', 'PAGO TRANSPORTES DEMO · FRA T-2217', -544.5), 'R3'], ayudas: ['doc-extracto', 'pago', 'bien-servicio'],
-    lineas: [{ c: ['410'], d: 544.5, label: 'la deuda que se cancela' }, { c: ['572'], h: 544.5, label: 'el dinero que sale del banco' }],
-    pistas: ['Usa la misma cuenta de acreedor con la que contabilizaste la factura.', 'Disminuye la deuda y disminuye el banco.', 'Debe 410, Haber 572, por 544,50 €.'],
-    why: 'Se cancela la deuda con el transportista (410 al Debe) y sale dinero del banco (572 al Haber).',
-  },
-  {
-    id: 'b4', fase: 'banco', tipo: 'asiento', fecha: '12/09',
-    titulo: 'Cobro de Maquinaria Ficticia',
-    resumen: 'El cliente paga la factura 2026-032.',
-    docs: [mov('12/09', 'TRANSF. MAQUINARIA FICTICIA · FRA 2026-032', 3025), 'E2'], ayudas: ['doc-extracto', 'cobro'],
-    lineas: [{ c: ['572'], d: 3025, label: 'el dinero que entra en el banco' }, { c: ['430'], h: 3025, label: 'la deuda del cliente que desaparece' }],
-    pistas: ['Es un cobro, igual que el del día 2.', 'Entra dinero y el cliente deja de deber.', 'Debe 572, Haber 430, por 3.025 €.'],
-    why: 'Entra dinero (572 al Debe) y el cliente deja de deber el total de la factura (430 al Haber).',
-  },
-  {
-    id: 'b5', fase: 'banco', tipo: 'asiento', fecha: '15/09',
-    titulo: 'Comisión de mantenimiento del banco',
-    resumen: 'El banco ha cobrado una comisión. No hay factura: sale solo en el extracto. En este ejemplo no se calcula IVA.',
-    docs: [mov('15/09', 'COMISION MANTENIMIENTO CUENTA', -18)], ayudas: ['doc-extracto', 'comision'],
-    lineas: [{ c: ['626'], d: 18, label: 'el gasto bancario' }, { c: ['572'], h: 18, label: 'el dinero que sale del banco' }],
-    pistas: ['Es un gasto de servicios bancarios (grupo 6, subgrupo 62).', 'Sale dinero del banco.', 'Debe 626, Haber 572, por 18 €.'],
-    why: 'Gasto de servicios bancarios (626 al Debe) y salida de dinero (572 al Haber).',
-  },
-  {
-    id: 'b6', fase: 'banco', tipo: 'asiento', fecha: '20/09',
-    titulo: 'Pago parcial a Suministros Industriales',
-    resumen: 'El banco carga 1.200 € para pagar la factura 2026/0412, que es de 1.210 €. Contabiliza lo que ha pasado en el banco.',
-    docs: [mov('20/09', 'PAGO SUMINISTROS INDUSTRIALES DEMO · FRA 2026/0412', -1200), 'R1'], ayudas: ['doc-extracto', 'pago', 'parcial', 'bien-servicio'],
-    lineas: [{ c: ['400'], d: 1200, label: 'la parte de la deuda que se paga' }, { c: ['572'], h: 1200, label: 'el dinero que sale del banco' }],
-    pistas: ['Se anota lo que realmente se ha pagado, no lo que dice la factura.', 'Son materiales (proveedores), no un servicio.', 'Debe 400 por 1.200 € y Haber 572 por 1.200 €. Quedarán 10 € por aclarar.'],
-    why: 'Se anota lo realmente pagado: 400 al Debe y 572 al Haber por 1.200 €. Los 10 € restantes siguen en la cuenta del proveedor hasta aclararse.',
-  },
-  {
-    id: 'b7', fase: 'banco', tipo: 'asiento', fecha: '28/09',
-    titulo: 'Recibo «servicios online» sin factura',
-    resumen: 'El banco cobra 49,90 € de un recibo y no tienes la factura. De momento anótalo como gasto sin IVA deducible: sin factura no se puede deducir.',
-    docs: [mov('28/09', 'RECIBO SERVICIOS ONLINE 09-2026', -49.9)], ayudas: ['doc-extracto', 'sin-factura'],
-    lineas: [{ c: ['629'], d: 49.9, label: 'el gasto (otros servicios)' }, { c: ['572'], h: 49.9, label: 'el dinero que sale del banco' }],
-    pistas: ['Es un servicio que no encaja en transportes, bancos, suministros ni profesionales.', 'Hay una cuenta «Otros servicios» en el grupo 6.', 'Debe 629, Haber 572, por 49,90 €. Y reclama la factura al proveedor.'],
-    why: 'Se anota provisionalmente como otros servicios (629) sin IVA deducible, a falta del documento justificativo. Hay que reclamar la factura.',
-  },
-  // ---- Fase 3: cierre ----
-  {
-    id: 'c1', fase: 'cierre', tipo: 'numero', fecha: '',
-    titulo: 'Conciliación: ¿cuadra tu banco con el extracto?',
-    resumen: 'Mira el saldo de la cuenta 572 en tu libro mayor y compáralo con el saldo final del extracto: 17.826,60 €. ¿Cuál es la diferencia (saldo del mayor menos saldo del extracto)?',
-    docs: [], ayudas: ['conciliacion', 'libros'],
-    answer: 0,
-    pistas: ['El saldo de 572 está en la pestaña «Mayor» o en el «Balance».', 'Si has contabilizado todos los movimientos del extracto, no debería quedar diferencia.', 'Si no te sale 0, repasa si te falta algún movimiento del banco.'],
-    why: 'Con los siete movimientos del extracto contabilizados, el saldo de la cuenta 572 es 17.826,60 €: igual que el del banco. Diferencia: <b>0,00 €</b>.',
-  },
-  {
-    id: 'c2', fase: 'cierre', tipo: 'numero', fecha: '',
-    titulo: 'La deuda pendiente con Suministros Industriales',
-    resumen: 'Mira la cuenta 400 Proveedores en el mayor. ¿Cuántos euros quedan pendientes (saldo acreedor)?',
-    docs: [], ayudas: ['parcial', 'libros'],
-    answer: 10,
-    pistas: ['Mira la cuenta 400 en la pestaña «Mayor».', 'Se anotaron 1.210 € de deuda y se pagaron 1.200 €.', 'Es la diferencia entre las dos cifras.'],
-    why: '1.210 − 1.200 = <b>10,00 €</b> pendientes: hay que aclararlos con el proveedor (descuento, error o resto).',
-  },
-  {
-    id: 'c3', fase: 'cierre', tipo: 'asiento', fecha: '30/09',
-    titulo: 'Liquidación del IVA del tercer trimestre',
-    resumen: 'Cierra el trimestre: mira los saldos de 477 (IVA repercutido) y 472 (IVA soportado) en el mayor y contabiliza la liquidación. Si el repercutido es mayor, la diferencia es a ingresar.',
-    docs: [], ayudas: ['liquidacion', '4750', 'libros'],
-    lineas: [{ c: ['477'], d: 1680, label: 'cancelar el IVA repercutido' }, { c: ['472'], h: 493.5, label: 'cancelar el IVA soportado' }, { c: ['4750'], h: 1186.5, label: 'lo que se debe a Hacienda' }],
-    pistas: ['Al liquidar se cancelan las dos cuentas de IVA: cada una por su saldo.', 'La 477 tiene saldo acreedor (se carga para cancelarla) y la 472 saldo deudor (se abona).', 'La diferencia, 1.680 − 493,50, es lo que se debe a Hacienda por IVA: cuenta 4750 al Haber.'],
-    why: 'Se cancelan 477 (Debe, 1.680 €) y 472 (Haber, 493,50 €) y la diferencia, <b>1.186,50 €</b>, es el IVA a ingresar en la 4750 (Haber): es el resultado del modelo 303.',
-  },
-  {
-    id: 'c4', fase: 'cierre', tipo: 'numero', fecha: '',
-    titulo: 'Balance de comprobación: ¿cuánto suman los Debe?',
-    resumen: 'Con todo contabilizado, mira la pestaña «Balance». ¿Cuánto suman todos los importes de la columna «Suma Debe»? (Debe y Haber tienen que dar lo mismo.)',
-    docs: [], ayudas: ['balance', 'libros'],
-    answer: 'dinámico',
-    pistas: ['La pestaña «Balance» muestra una fila por cuenta y una fila de totales.', 'Busca el total de la columna «Suma Debe».', 'Si «Suma Debe» y «Suma Haber» no coinciden, hay un asiento descuadrado.'],
-    why: 'El total de «Suma Debe» es igual al de «Suma Haber»: es la prueba de que toda la contabilidad del mes cuadra.',
-  },
-];
-
-export const ayuda = {
-  bandeja: ['La bandeja de tareas', 'Aquí tienes los documentos del mes. Haz cada tarea en cualquier orden dentro de su bloque. Los asientos que contabilices aparecen solos en el <b>Diario</b>, el <b>Mayor</b> y el <b>Balance</b>. El cierre se desbloquea cuando termines los documentos y los movimientos del banco.'],
-  libros: ['Diario, mayor y balance', 'No tienes que copiar nada: cada asiento que haces correctamente se anota solo en el <b>Diario</b> (por fechas), se pasa al <b>Mayor</b> (por cuentas) y suma en el <b>Balance</b>. Úsalos para comprobar saldos.'],
-  fecha: ['Fecha del asiento', 'Usa la fecha del documento (la de la factura o la del movimiento del banco), con el formato día/mes, por ejemplo 02/09. El asiento va al periodo al que corresponde.'],
-  concepto: ['Concepto', 'Una frase corta que explique el asiento y permita encontrarlo: por ejemplo «Fra. T-2217 Transportes Demo». No se corrige: sirve para que cualquiera lo entienda.'],
-  cuenta: ['Cuenta', 'Escribe el número de la cuenta (601) o empieza a escribir su nombre y elige de la lista. El número indica el grupo: 4 = deudores y acreedores, 5 = cuentas financieras, 6 = gastos, 7 = ingresos. Abre el «Repaso» para ver las cuentas disponibles.'],
-  debe: ['Debe', 'Columna izquierda del asiento. En el PGC, anotar en el Debe se llama «cargar». Aumentan en el Debe: bancos, clientes, IVA soportado y los gastos. Disminuyen en el Debe: las deudas.'],
-  haber: ['Haber', 'Columna derecha del asiento. Anotar en el Haber se llama «abonar». Aumentan en el Haber: las deudas (proveedores, acreedores, IVA repercutido, Hacienda) y los ingresos. Disminuyen en el Haber: bancos y clientes.'],
-  cuadre: ['Que el asiento cuadre', 'La suma del Debe tiene que ser igual a la suma del Haber. Si no cuadra, falta o sobra una línea o hay un importe mal. Lo verás en verde («cuadra») o en rojo («no cuadra») mientras escribes.'],
-  anadir: ['Añadir líneas', 'Un asiento puede tener las líneas que necesite. Una factura recibida suele tener tres: el gasto, el IVA y la deuda. Un cobro, dos. Si te sobra una fila vacía, no pasa nada: se ignora.'],
-  pistas: ['Pistas', 'Si te atascas, pide una pista: son tres, de menos a más. Usarlas no te penaliza, pero mejor intenta primero con lo que sabes y repasa el «Repaso».'],
-  solucion: ['Ver la solución', 'Aparece tras dos intentos fallidos. El asiento se contabiliza con la solución para que el resto de la práctica siga cuadrando, y la tarea queda marcada «con ayuda». Léela con calma y trata de entender por qué.'],
-  'doc-recibida': ['Factura recibida', 'Es la factura que te manda un proveedor por lo que compras. Mira la fecha, el proveedor, la base, el IVA y el total. Genera un gasto, IVA soportado y una deuda.'],
-  'doc-emitida': ['Factura emitida', 'Es la factura que tu empresa envía a un cliente. Genera un ingreso, IVA repercutido y un derecho de cobro (cuenta de clientes).'],
-  'doc-extracto': ['Extracto bancario', 'Lista de los movimientos de la cuenta del banco. Los importes positivos son cobros (entra dinero) y los negativos son pagos (sale dinero). Cada movimiento debe tener su asiento.'],
-  'iva-soportado': ['IVA soportado', 'El IVA que has pagado en las facturas de tus proveedores. Se anota en la cuenta 472 (Debe) y se podrá deducir del IVA que cobras a tus clientes.'],
-  'iva-repercutido': ['IVA repercutido', 'El IVA que cobras a tus clientes en tus facturas. Se anota en la cuenta 477 (Haber) y se ingresa en Hacienda al liquidar, restando el soportado.'],
-  'bien-servicio': ['¿400 o 410?', 'Si te venden un <b>bien o material</b> (acero, mercancías), la deuda va a la 400 Proveedores. Si te prestan un <b>servicio</b> (transporte, asesoría, electricidad), va a la 410 Acreedores por prestaciones de servicios.'],
-  cobro: ['Un cobro', 'Cuando un cliente paga: aumenta el banco (Debe 572) y desaparece la deuda del cliente (Haber 430). El ingreso y el IVA ya se contabilizaron al emitir la factura.'],
-  pago: ['Un pago', 'Cuando pagas a un proveedor o acreedor: desaparece tu deuda (Debe 400 o 410) y sale dinero del banco (Haber 572). El gasto y el IVA ya se contabilizaron al recibir la factura.'],
-  comision: ['Gastos del banco', 'Comisiones e intereses que cobra el banco no vienen con factura de proveedor: se contabilizan desde el extracto. Gasto en 626 «Servicios bancarios y similares» al Debe, y banco al Haber.'],
-  parcial: ['Pago parcial', 'Se contabiliza lo realmente pagado, nunca lo que «debería» ser. La diferencia queda en la cuenta del proveedor hasta que se aclare (descuento, error o resto pendiente).'],
-  'sin-factura': ['Gasto sin factura', 'Para deducir el IVA hace falta el documento justificativo (la factura). Mientras no lo tengas, se anota el gasto y se reclama la factura. Cuando llegue, se corrige el asiento.'],
-  'decision-erronea': ['Factura con errores', 'Una factura debe llevar, entre otros datos, número, fecha, nombre y domicilio de las partes, descripción, base, tipo, cuota y total (artículo 6 del Reglamento de facturación). Si algo falla, se corrige <b>antes</b> de emitirla.'],
-  conciliacion: ['Conciliación bancaria', 'Comparar el saldo del mayor de la cuenta 572 con el del extracto. Si no coinciden, hay un movimiento sin contabilizar o mal anotado. Si coincide, la conciliación está hecha.'],
-  liquidacion: ['Liquidación del IVA', 'Cada trimestre se compara el IVA repercutido (477) con el soportado (472). Para cerrar las cuentas se cancelan las dos por sus saldos y la diferencia va a Hacienda: 4750 si hay que ingresar, 4700 si sale a compensar o devolver.'],
-  '4750': ['Cuenta 4750', 'Hacienda Pública, acreedora por IVA. Recoge lo que la empresa debe ingresar por IVA al terminar el periodo. Se cancela al pagar (Debe 4750, Haber 572).'],
-  balance: ['Balance de comprobación', 'Lista de todas las cuentas con la suma de su Debe, la suma de su Haber y su saldo. El total del Debe tiene que igualar al del Haber: es la prueba de que la partida doble se ha respetado.'],
-  apertura: ['Saldos iniciales', 'Es lo que la empresa ya tenía contabilizado antes de empezar septiembre: el banco, lo que debían los clientes, las facturas anteriores, etc. Sirve de punto de partida para los saldos.'],
+// Ayudas «?» válidas para todas las empresas. Cada empresa puede añadir las suyas.
+export const AYUDA = {
+  "4750": [
+    "Cuenta 4750",
+    "Hacienda Pública, acreedora por IVA. Recoge lo que la empresa debe ingresar por IVA al terminar el periodo. Se cancela al pagar (Debe 4750, Haber 572)."
+  ],
+  "bandeja": [
+    "El entorno de trabajo",
+    "Simula la oficina de una empresa. En <b>Correo</b> te llegan los encargos de tus compañeros, del banco y de la gestoría, con sus documentos adjuntos. En <b>Archivo</b> están todos los documentos. Lo que contabilizas aparece solo en <b>Diario</b>, <b>Mayor</b> y <b>Balance</b>. En el <b>Manual</b> tienes las cuentas y las reglas de la casa."
+  ],
+  "libros": [
+    "Diario, mayor y balance",
+    "No tienes que copiar nada: cada asiento que haces correctamente se anota solo en el <b>Diario</b> (por fechas), se pasa al <b>Mayor</b> (por cuentas) y suma en el <b>Balance</b>. Úsalos para comprobar saldos."
+  ],
+  "fecha": [
+    "Fecha del asiento",
+    "Usa la fecha del documento (la de la factura o la del movimiento del banco), con el formato día/mes, por ejemplo 02/09. El asiento va al periodo al que corresponde."
+  ],
+  "concepto": [
+    "Concepto",
+    "Una frase corta que explique el asiento y permita encontrarlo: por ejemplo «Fra. T-2217 Transportes Serra». No se corrige: sirve para que cualquiera lo entienda."
+  ],
+  "cuenta": [
+    "Cuenta",
+    "Escribe el número de la cuenta (por ejemplo 572) o empieza a escribir su nombre y elige de la lista. El primer dígito indica el grupo: 1 = financiación, 2 = inmovilizado, 4 = deudores y acreedores, 5 = cuentas financieras, 6 = gastos, 7 = ingresos. En el «Manual» ves las cuentas disponibles de esta empresa."
+  ],
+  "debe": [
+    "Debe",
+    "Columna izquierda del asiento. En el PGC, anotar en el Debe se llama «cargar». Aumentan en el Debe: bancos, clientes, IVA soportado y los gastos. Disminuyen en el Debe: las deudas."
+  ],
+  "haber": [
+    "Haber",
+    "Columna derecha del asiento. Anotar en el Haber se llama «abonar». Aumentan en el Haber: las deudas (proveedores, acreedores, IVA repercutido, Hacienda) y los ingresos. Disminuyen en el Haber: bancos y clientes."
+  ],
+  "cuadre": [
+    "Que el asiento cuadre",
+    "La suma del Debe tiene que ser igual a la suma del Haber. Si no cuadra, falta o sobra una línea o hay un importe mal. Lo verás en verde («cuadra») o en rojo («no cuadra») mientras escribes."
+  ],
+  "anadir": [
+    "Añadir líneas",
+    "Un asiento puede tener las líneas que necesite. Una factura recibida suele tener tres: el gasto, el IVA y la deuda. Un cobro, dos. Si te sobra una fila vacía, no pasa nada: se ignora."
+  ],
+  "pistas": [
+    "Pistas",
+    "Si te atascas, pide una pista: son tres, de menos a más. Usarlas no te penaliza, pero mejor intenta primero con lo que sabes y consulta el «Manual»."
+  ],
+  "solucion": [
+    "Ver la solución",
+    "Aparece tras dos intentos fallidos. El asiento se contabiliza con la solución para que el resto de la práctica siga cuadrando, y la tarea queda marcada «con ayuda». Léela con calma y trata de entender por qué."
+  ],
+  "doc-recibida": [
+    "Factura recibida",
+    "Es la factura que te manda un proveedor por lo que compras. Mira la fecha, el proveedor, la base, el IVA y el total. Genera un gasto, IVA soportado y una deuda."
+  ],
+  "doc-emitida": [
+    "Factura emitida",
+    "Es la factura que tu empresa envía a un cliente. Genera un ingreso, IVA repercutido y un derecho de cobro (cuenta de clientes)."
+  ],
+  "doc-extracto": [
+    "Extracto bancario",
+    "Lista de los movimientos de la cuenta del banco. Los importes positivos son cobros (entra dinero) y los negativos son pagos (sale dinero). Cada movimiento debe tener su asiento."
+  ],
+  "iva-soportado": [
+    "IVA soportado",
+    "El IVA que has pagado en las facturas de tus proveedores. Se anota en la cuenta 472 (Debe) y se podrá deducir del IVA que cobras a tus clientes."
+  ],
+  "iva-repercutido": [
+    "IVA repercutido",
+    "El IVA que cobras a tus clientes en tus facturas. Se anota en la cuenta 477 (Haber) y se ingresa en Hacienda al liquidar, restando el soportado."
+  ],
+  "bien-servicio": [
+    "¿400 o 410?",
+    "Si te venden un <b>bien o material</b> (acero, mercancías), la deuda va a la 400 Proveedores. Si te prestan un <b>servicio</b> (transporte, asesoría, electricidad), va a la 410 Acreedores por prestaciones de servicios."
+  ],
+  "cobro": [
+    "Un cobro",
+    "Cuando un cliente paga: aumenta el banco (Debe 572) y desaparece la deuda del cliente (Haber 430). El ingreso y el IVA ya se contabilizaron al emitir la factura."
+  ],
+  "pago": [
+    "Un pago",
+    "Cuando pagas a un proveedor o acreedor: desaparece tu deuda (Debe 400 o 410) y sale dinero del banco (Haber 572). El gasto y el IVA ya se contabilizaron al recibir la factura."
+  ],
+  "comision": [
+    "Gastos del banco",
+    "Comisiones e intereses que cobra el banco no vienen con factura de proveedor: se contabilizan desde el extracto. Gasto en 626 «Servicios bancarios y similares» al Debe, y banco al Haber."
+  ],
+  "parcial": [
+    "Pago parcial",
+    "Se contabiliza lo realmente pagado, nunca lo que «debería» ser. La diferencia queda en la cuenta del proveedor hasta que se aclare (descuento, error o resto pendiente)."
+  ],
+  "sin-factura": [
+    "Gasto sin factura",
+    "Para deducir el IVA hace falta el documento justificativo (la factura). Mientras no lo tengas, se anota el gasto y se reclama la factura. Cuando llegue, se corrige el asiento."
+  ],
+  "conciliacion": [
+    "Conciliación bancaria",
+    "Comparar el saldo del mayor de la cuenta 572 con el del extracto. Si no coinciden, hay un movimiento sin contabilizar o mal anotado. Si coincide, la conciliación está hecha."
+  ],
+  "liquidacion": [
+    "Liquidación del IVA",
+    "Cada trimestre se compara el IVA repercutido (477) con el soportado (472). Para cerrar las cuentas se cancelan las dos por sus saldos y la diferencia va a Hacienda: 4750 si hay que ingresar, 4700 si sale a compensar o devolver."
+  ],
+  "balance": [
+    "Balance de comprobación",
+    "Lista de todas las cuentas con la suma de su Debe, la suma de su Haber y su saldo. El total del Debe tiene que igualar al del Haber: es la prueba de que la partida doble se ha respetado."
+  ],
+  "apertura": [
+    "Saldos iniciales",
+    "Es lo que la empresa ya tenía contabilizado antes de empezar septiembre: el banco, lo que debían los clientes, las facturas anteriores, etc. Sirve de punto de partida para los saldos."
+  ],
+  "ticket": [
+    "Ticket o factura simplificada",
+    "En una tienda se suele dar un ticket (factura simplificada) con el importe <b>IVA incluido</b>. Para contabilizar hay que separar: base = total ÷ 1,21 y cuota = total − base. Con 605 €: base 500 € y IVA 105 €."
+  ],
+  "caja": [
+    "La caja",
+    "La cuenta 570 «Caja, euros» es el dinero en efectivo de la empresa. Una venta cobrada en efectivo aumenta la caja (Debe 570). Llevar el dinero al banco no es un ingreso: solo pasa de una cuenta a otra (Debe 572, Haber 570)."
+  ],
+  "devolucion": [
+    "Devolución de mercancía",
+    "Si devuelves mercancía al proveedor, él te manda una <b>factura rectificativa</b> (abono). Se cancela la deuda (Debe 400), se anula la compra (Haber 608 «Devoluciones de compras», o directamente 600) y se anula el IVA soportado (Haber 472). Hay dos formas válidas de anotar la compra anulada: 608 es la que recomienda el PGC y 600 también se acepta en esta práctica."
+  ],
+  "descuento": [
+    "Descuento por pronto pago",
+    "Si el proveedor te hace un descuento por pagar antes, la base de la compra baja y su IVA también (art. 80.Uno.2.º de la Ley del IVA: descuentos posteriores, debidamente justificados). Se anota el descuento en 606 «Descuentos sobre compras por pronto pago» (Haber) y el IVA soportado se reduce (472 al Haber)."
+  ],
+  "inmovilizado": [
+    "Inmovilizado",
+    "Lo que la empresa compra para usar durante varios años (un ordenador, una máquina) no es un gasto del mes: se anota como inmovilizado (grupo 2). Un ordenador va a 217 «Equipos para procesos de información». Su desgaste se reparte después con la amortización, que se hace al cierre y no se practica aquí."
+  ],
+  "tpv": [
+    "Cobros con tarjeta (TPV)",
+    "El banco ingresa lo cobrado con tarjeta restando su comisión. En contabilidad la venta se anota completa (con su IVA) y la comisión es un gasto bancario (626). Por eso el ingreso en el banco es menor que la venta."
+  ],
+  "duplicada": [
+    "Facturas duplicadas",
+    "A veces el proveedor manda la misma factura dos veces. Se contabiliza una sola vez y se avisa al proveedor para que anule la duplicada: si se anotan las dos, la deuda y el IVA salen duplicados."
+  ],
+  "arqueo": [
+    "Arqueo de caja",
+    "Contar el dinero que hay físicamente y compararlo con el saldo de la cuenta 570. Si no coinciden, hay un error o una falta que investigar antes de regularizar la diferencia."
+  ],
+  "compensar": [
+    "IVA a compensar",
+    "Si el IVA soportado (472) es mayor que el repercutido (477), no hay nada que ingresar: la diferencia es un derecho frente a Hacienda y se anota en 4700 «Hacienda Pública, deudora por IVA» (Debe). Se puede compensar en declaraciones siguientes o pedir su devolución en los casos y plazos que fija la norma; lo decide la gestoría."
+  ],
+  "anticipo": [
+    "Anticipo de clientes",
+    "Cuando el cliente paga antes de que hagas el trabajo, el dinero entra pero todavía no es un ingreso: se anota en 438 «Anticipos de clientes» (Haber). El IVA de un pago anticipado se devenga en el momento del cobro por lo cobrado (art. 75.Dos de la Ley del IVA), así que se factura y se anota ya el IVA repercutido (477)."
+  ],
+  "factura-final": [
+    "Factura final con anticipo",
+    "Al terminar el trabajo se factura el total (base y IVA completos) y se descuenta lo ya cobrado. Se cancela el anticipo (Debe 438), el cliente debe solo el resto (Debe 430), el ingreso se reconoce por la base total (Haber 705) y el IVA repercutido que se anota ahora es el total menos el ya anotado en el anticipo."
+  ],
+  "seguro": [
+    "Seguros",
+    "Las operaciones de seguro están <b>exentas de IVA</b> (art. 20.Uno.16.º de la Ley del IVA): el recibo no lleva IVA y, por tanto, no hay IVA soportado que anotar. El gasto va a 625 «Primas de seguros»."
+  ],
+  "prestamo": [
+    "Cuota de un préstamo",
+    "Cada cuota tiene dos partes: la que devuelve el capital (reduce la deuda, Debe 520 o 170) y los intereses (gasto financiero, Debe 662). Los intereses de préstamos están exentos de IVA (art. 20.Uno.18.º de la Ley del IVA). Sale dinero del banco por el total (Haber 572)."
+  ],
+  "tributo": [
+    "Tasas e impuestos locales",
+    "Una tasa o impuesto municipal (basuras, IBI...) no lleva IVA ni es una factura de proveedor. Se anota en 631 «Otros tributos» (Debe) y sale del banco (Haber 572)."
+  ],
+  "iva-resultado": [
+    "¿A ingresar o a compensar?",
+    "Si el repercutido (477) es mayor que el soportado (472), sale a ingresar: 4750 al Haber. Si el soportado es mayor, sale a compensar: 4700 al Debe. Lo comprobarás en el mayor antes de hacer el asiento."
+  ],
+  "decision": [
+    "Decisiones",
+    "No todo en contabilidad es poner cifras: a veces hay que decidir qué hacer con un documento (corregirlo, reclamarlo, no registrarlo). Piensa qué dice la norma y qué consecuencias tiene cada opción."
+  ]
 };

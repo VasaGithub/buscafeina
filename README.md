@@ -104,6 +104,6 @@ Dentro del mismo repositorio hay un curso aparte, en `public/curso/`. Se publica
 - Pensado para ordenador (índice a la izquierda) y también para móvil.
 - El progreso se guarda en el navegador de cada aparato. Con «Guardar mi progreso» se obtiene un código para recuperarlo en otro aparato.
 - Contenido en `public/curso/modulos/m1.js` … `m8.js`. Las fuentes comprobadas están en `docs/superpowers/specs/curso-fuentes.md`.
-- **Pendiente:** sincronizar el progreso en la nube con Supabase (acceso por correo). El plan está en `docs/superpowers/plans/`.
+- Progreso en la nube con Supabase (proyecto `curso-contabilidad`, tabla `progreso` en `supabase/progreso.sql`): acceso por enlace al correo, sin contraseña. Un paso diario del workflow mantiene activo el proyecto gratuito.
 
 > El curso se ha elaborado con ayuda de IA. Los plazos y normas deben contrastarse con la Agencia Tributaria o el BOE antes de usarlos en un trabajo real.

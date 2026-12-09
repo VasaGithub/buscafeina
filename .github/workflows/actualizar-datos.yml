@@ -38,6 +38,11 @@ jobs:
           git add public/data
           git diff --cached --quiet || git commit -m "Datos del día"
           git push || true
+      - name: Mantener activo el proyecto de la nube (el plan gratuito se pausa tras 7 días sin uso)
+        run: |
+          URL=$(grep -oE "https://[a-z0-9]+\.supabase\.co" public/curso/config.js | head -1)
+          KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" public/curso/config.js | head -1)
+          [ -n "$URL" ] && curl -s -m 20 -o /dev/null -w "supabase %{http_code}\n" "$URL/auth/v1/health" -H "apikey: $KEY" || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

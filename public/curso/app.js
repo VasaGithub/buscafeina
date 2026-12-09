@@ -37,6 +37,7 @@ function renderSide() {
       <span class="state">${isDone(m.id) ? icon('circle-check') : m.id === state.current ? icon('circle-dot') : icon('circle')}</span>
       <span>${i + 1}. ${esc(m.title)}</span></button>`).join('')}
     <div class="tools">
+      <button class="btn btn-primary" type="button" data-panel="cloud">${icon('cloud', 20)} ${state.sync.mode === 'cloud' ? 'Mi cuenta' : 'Guardar en la nube'}</button>
       <button class="btn btn-soft" type="button" data-panel="save">${icon('download', 20)} Guardar mi progreso</button>
       <button class="btn btn-soft" type="button" data-panel="restore">${icon('upload', 20)} Recuperar mi progreso</button>
     </div>`;
@@ -59,6 +60,19 @@ function quizHtml(m) {
 }
 
 function panelHtml() {
+  if (state.panel === 'cloud') {
+    if (state.sync.mode === 'cloud') {
+      return `<section class="panel"><h2 class="sec" style="margin-top:0">Mi cuenta</h2>
+        <p>Has entrado como <b>${esc(state.sync.email || '')}</b>. Tu progreso se guarda solo en la nube y lo verás igual en el ordenador y en el móvil.</p>
+        <p><button class="btn btn-soft" type="button" data-signout>Salir</button> <button class="btn btn-soft" type="button" data-panel="">Cerrar</button></p>
+        <p class="msg" role="status">${esc(state.msg)}</p></section>`;
+    }
+    return `<section class="panel"><h2 class="sec" style="margin-top:0">Guardar en la nube</h2>
+      <p>Escribe tu correo y te enviaremos un enlace. Al pulsarlo, entras sin contraseña y tu progreso queda guardado para verlo desde cualquier aparato.</p>
+      <p><input id="mail" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" aria-label="Tu correo electrónico" value="${esc(state.email || '')}" style="font:inherit;width:100%;max-width:26em;min-height:52px;padding:8px 12px;border:2px solid var(--line);border-radius:10px"></p>
+      <p><button class="btn btn-primary" type="button" data-signin ${state.remote ? '' : 'disabled'}>Enviarme el enlace</button> <button class="btn btn-soft" type="button" data-panel="">Cerrar</button></p>
+      <p class="msg" role="status">${esc(state.remote ? state.msg : 'La nube no está disponible ahora mismo. Tu progreso se guarda en este aparato.')}</p></section>`;
+  }
   if (state.panel === 'save') {
     return `<section class="panel"><h2 class="sec" style="margin-top:0">Guardar mi progreso</h2>
       <p>Copia este código y guárdalo (por ejemplo, envíatelo por correo). Sirve para recuperar tu avance en otro aparato.</p>
@@ -119,8 +133,16 @@ const openMenu = () => { $('#indice').classList.add('open'); $('#scrim').hidden 
 function closeMenu() { $('#indice').classList.remove('open'); $('#scrim').hidden = true; $('#btnMenu').setAttribute('aria-expanded', 'false'); }
 
 document.addEventListener('click', async (e) => {
-  const el = e.target.closest('[data-go],[data-q],[data-panel],[data-copy],[data-restore],#btnMenu,#scrim');
+  const el = e.target.closest('[data-go],[data-q],[data-panel],[data-copy],[data-restore],[data-signin],[data-signout],#btnMenu,#scrim');
   if (!el) return;
+  if (el.dataset.signin !== undefined) {
+    const mail = $('#mail').value.trim();
+    state.email = mail;
+    if (!/^\S+@\S+\.\S+$/.test(mail)) { state.msg = 'Escribe un correo válido, por ejemplo nombre@correo.com.'; return render({ keepScroll: true }); }
+    try { await state.remote.signIn(mail); state.msg = 'Listo. Revisa tu correo (mira también en «No deseado») y pulsa el enlace.'; } catch { state.msg = 'No se ha podido enviar el enlace. Espera unos minutos y vuelve a intentarlo.'; }
+    return render({ keepScroll: true });
+  }
+  if (el.dataset.signout !== undefined) { await state.remote.signOut(); state.panel = null; state.msg = ''; return render(); }
   if (el.id === 'btnMenu') return $('#indice').classList.contains('open') ? closeMenu() : openMenu();
   if (el.id === 'scrim') return closeMenu();
   if (el.dataset.go) return go(el.dataset.go);
@@ -151,9 +173,10 @@ async function startSync() {
     const mod = await import('./sync.js');
     state.remote = await mod.initSync({
       getLocal: () => state.progress,
-      onRemote: (remote) => { update(mergeProgress(state.progress, remote)); render({ keepScroll: true }); },
-      onStatus: (s) => { state.sync = s; renderSide(); },
+      onRemote: (remote) => { const m = mergeProgress(state.progress, remote); state.progress = m; store.save(m); render({ keepScroll: true }); },
+      onStatus: (s) => { const was = state.sync.mode; state.sync = s; if (state.panel === 'cloud' && was !== s.mode) { state.msg = ''; render({ keepScroll: true }); } else renderSide(); },
     });
+    if (state.panel === 'cloud') render({ keepScroll: true });
   } catch { /* sin nube: se queda en local */ }
 }
 

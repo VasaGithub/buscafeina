@@ -48,8 +48,8 @@ function renderSide() {
       <span>${total}. Práctica final: lleva la contabilidad</span></button>
     <div class="tools">
       <button class="btn btn-primary" type="button" data-panel="cloud">${icon('cloud', 20)} ${state.sync.mode === 'cloud' ? 'Mi cuenta' : 'Guardar en la nube'}</button>
-      <button class="btn btn-soft" type="button" data-panel="save">${icon('download', 20)} Guardar mi progreso</button>
-      <button class="btn btn-soft" type="button" data-panel="restore">${icon('upload', 20)} Recuperar mi progreso</button>
+      ${state.sync.mode === 'cloud' ? '' : `<button class="btn btn-soft" type="button" data-panel="save">${icon('download', 20)} Guardar mi progreso</button>
+      <button class="btn btn-soft" type="button" data-panel="restore">${icon('upload', 20)} Recuperar mi progreso</button>`}
     </div>`;
   menuLabel();
   $('#sync').innerHTML = `${icon(state.sync.mode === 'cloud' ? 'cloud' : 'cloud-off', 18)} ${esc(state.sync.text)}`;
@@ -260,7 +260,7 @@ async function startSync() {
     state.remote = await mod.initSync({
       getLocal: () => state.progress,
       onRemote: (remote) => { const m = mergeProgress(state.progress, remote); state.progress = m; store.save(m); render({ keepScroll: true }); },
-      onStatus: (s) => { const was = state.sync.mode; state.sync = s; if (state.panel === 'cloud' && was !== s.mode) { state.msg = ''; render({ keepScroll: true }); } else renderSide(); },
+      onStatus: (s) => { const was = state.sync.mode; state.sync = s; if (s.mode === 'cloud' && ['save', 'restore'].includes(state.panel)) { state.panel = null; state.msg = ''; render({ keepScroll: true }); } if (state.panel === 'cloud' && was !== s.mode) { state.msg = ''; render({ keepScroll: true }); } else renderSide(); },
     });
     if (state.panel === 'cloud') render({ keepScroll: true });
   } catch { /* sin nube: se queda en local */ }

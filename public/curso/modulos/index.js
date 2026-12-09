@@ -11,6 +11,8 @@ import m10 from './m10.js';
 import m11 from './m11.js';
 import m12 from './m12.js';
 import m13 from './m13.js';
+import m14 from './m14.js';
+import m15 from './m15.js';
 
 // Orden de estudio: fundamentos (impuestos, diario, mayor, conciliación), luego Verifactu e IA, el cierre y la gestoría.
-export const MODULES = [m1, m9, m10, m11, m12, m2, m3, m4, m5, m6, m7, m13, m8];
+export const MODULES = [m1, m9, m14, m15, m10, m11, m12, m2, m3, m4, m5, m6, m7, m13, m8];

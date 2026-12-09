@@ -9,6 +9,8 @@ const touch = (p, id, now, change) => {
 
 export const markDone = (p, id, now = Date.now()) => touch(p, id, now, () => ({ done: true }));
 
+export const savePracticum = (p, data, done, now = Date.now()) => touch(p, 'practica', now, () => ({ data, done: Boolean(done) }));
+
 export const saveAnswer = (p, id, q, choice, now = Date.now()) =>
   touch(p, id, now, (prev) => ({ answers: { ...prev.answers, [q]: choice } }));
 

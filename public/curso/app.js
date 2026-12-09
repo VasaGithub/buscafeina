@@ -1,5 +1,6 @@
 import { MODULES } from './modulos/index.js';
-import { emptyProgress, markDone, saveAnswer, mergeProgress, encodeCode, decodeCode, percent } from './lib.js';
+import { emptyProgress, markDone, saveAnswer, savePracticum, mergeProgress, encodeCode, decodeCode, percent } from './lib.js';
+import { renderPracticum, initPracticum, afterRender } from './practicum.js';
 import { icon } from './icons.js';
 import { renderDoc } from './docs.js';
 import { DOCS } from './casos.js';
@@ -21,6 +22,8 @@ const state = { progress: store.load(), current: 'm1', panel: null, msg: '', cod
 
 const modIndex = (id) => MODULES.findIndex((m) => m.id === id);
 const isDone = (id) => Boolean(state.progress.modules[id]?.done);
+const PRACTICA = 'practica';
+const esRuta = (id) => id === PRACTICA || modIndex(id) >= 0;
 const answers = (id) => state.progress.modules[id]?.answers || {};
 
 function update(next) {
@@ -31,14 +34,18 @@ function update(next) {
 
 // ---------- vistas ----------
 function renderSide() {
-  const pct = percent(state.progress, MODULES.length);
-  const done = MODULES.filter((m) => isDone(m.id)).length;
+  const total = MODULES.length + 1;
+  const pct = percent(state.progress, total);
+  const done = MODULES.filter((m) => isDone(m.id)).length + (isDone(PRACTICA) ? 1 : 0);
   $('#indice').innerHTML = `
     <h2>Tu avance</h2>
-    <div class="progress">${done} de ${MODULES.length} módulos · ${pct} %<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>
+    <div class="progress">${done} de ${total} partes · ${pct} %<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>
     ${MODULES.map((m, i) => `<button class="it ${m.id === state.current ? 'on' : ''} ${isDone(m.id) ? 'done' : ''}" type="button" data-go="${m.id}" ${m.id === state.current ? 'aria-current="page"' : ''}>
       <span class="state">${isDone(m.id) ? icon('circle-check') : m.id === state.current ? icon('circle-dot') : icon('circle')}</span>
       <span>${i + 1}. ${esc(m.title)}</span></button>`).join('')}
+    <button class="it ${PRACTICA === state.current ? 'on' : ''} ${isDone(PRACTICA) ? 'done' : ''}" type="button" data-go="${PRACTICA}" ${PRACTICA === state.current ? 'aria-current="page"' : ''}>
+      <span class="state">${isDone(PRACTICA) ? icon('circle-check') : PRACTICA === state.current ? icon('circle-dot') : icon('circle')}</span>
+      <span>${total}. Práctica final: lleva la contabilidad</span></button>
     <div class="tools">
       <button class="btn btn-primary" type="button" data-panel="cloud">${icon('cloud', 20)} ${state.sync.mode === 'cloud' ? 'Mi cuenta' : 'Guardar en la nube'}</button>
       <button class="btn btn-soft" type="button" data-panel="save">${icon('download', 20)} Guardar mi progreso</button>
@@ -117,9 +124,10 @@ function panelHtml() {
 }
 
 function renderMain() {
+  if (state.current === PRACTICA) { $('#contenido').innerHTML = renderPracticum(state.progress.modules[PRACTICA]?.data || {}); return; }
   const i = modIndex(state.current);
   const m = MODULES[i];
-  const allDone = MODULES.every((x) => isDone(x.id));
+  const allDone = MODULES.every((x) => isDone(x.id)) && isDone(PRACTICA);
   $('#contenido').innerHTML = `
     <span class="chip ${isDone(m.id) ? 'ok' : ''}">${isDone(m.id) ? 'Módulo hecho' : `Módulo ${i + 1} de ${MODULES.length}`} · ${m.minutes} min</span>
     <h1>${esc(m.title)}</h1>
@@ -135,7 +143,7 @@ function renderMain() {
       : '<div class="fuentes"><p>Este curso se ha elaborado con ayuda de IA. Antes de aplicar plazos o normas en un trabajo real, contrástalos con la Agencia Tributaria o el BOE.</p></div>'}
     <div class="nav">
       ${i > 0 ? `<button class="btn btn-soft" type="button" data-go="${MODULES[i - 1].id}">${icon('chevron-left', 20)} Anterior</button>` : '<span></span>'}
-      ${i < MODULES.length - 1 ? `<button class="btn btn-primary" type="button" data-go="${MODULES[i + 1].id}">Siguiente: ${esc(MODULES[i + 1].title)} ${icon('chevron-right', 20)}</button>` : ''}
+      ${i < MODULES.length - 1 ? `<button class="btn btn-primary" type="button" data-go="${MODULES[i + 1].id}">Siguiente: ${esc(MODULES[i + 1].title)} ${icon('chevron-right', 20)}</button>` : `<button class="btn btn-primary" type="button" data-go="${PRACTICA}">Siguiente: Práctica final ${icon('chevron-right', 20)}</button>`}
     </div>
     ${allDone ? `<div class="fin"><span class="chip ok">¡Curso completado!</span><p>Ya puedes incluirlo en tu currículum.</p></div>` : ''}`;
 }
@@ -146,12 +154,13 @@ function render({ keepScroll = false } = {}) {
   renderMain();
   hydrateDocs();
   glossarize($('#contenido'));
+  if (state.current === PRACTICA) afterRender();
   if (keepScroll) window.scrollTo(0, y);
 }
 
 // ---------- navegación ----------
 function go(id) {
-  if (modIndex(id) < 0) return;
+  if (!esRuta(id)) return;
   state.current = id; state.panel = null; state.msg = '';
   history.replaceState(null, '', `#${id}`);
   closeMenu();
@@ -248,8 +257,13 @@ async function startSync() {
   } catch { /* sin nube: se queda en local */ }
 }
 
-state.current = modIndex(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : (MODULES.find((m) => !isDone(m.id)) || MODULES[0]).id;
+state.current = esRuta(location.hash.slice(1)) ? location.hash.slice(1) : (MODULES.find((m) => !isDone(m.id)) || MODULES[0]).id;
 render();
 initTips();
+initPracticum({
+  getData: () => state.progress.modules[PRACTICA]?.data || {},
+  setData: (data, done) => update(savePracticum(state.progress, data, done)),
+  rerender: (top) => { render({ keepScroll: !top }); if (top) window.scrollTo(0, 0); },
+});
 startSync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

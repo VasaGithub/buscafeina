@@ -100,7 +100,7 @@ La opción más sencilla y gratuita es **ntfy.sh**: la app gratuita *ntfy* del A
 Dentro del mismo repositorio hay un curso aparte, en `public/curso/`. Se publica solo, con la misma web:
 `https://vasagithub.github.io/buscafeina/curso/`
 
-- 13 módulos con caso real de datos ficticios: tipos de impuestos, libro diario, libro mayor, conciliación bancaria, Verifactu, IA, cierre del IVA y preparación para la gestoría. Ejercicios con corrección, glosario al pasar el ratón, test con explicaciones y fuentes oficiales (AEAT y BOE).
+- 15 módulos con caso real de datos ficticios y una **práctica final** en la que se lleva la contabilidad de un mes (asientos propios, libros automáticos, conciliación y IVA, con botones «?» de ayuda): planes contables, Debe y Haber, tipos de impuestos, libro diario, libro mayor, conciliación bancaria, Verifactu, IA, cierre del IVA y preparación para la gestoría. Ejercicios con corrección, glosario al pasar el ratón, test con explicaciones y fuentes oficiales (AEAT y BOE).
 - Pensado para ordenador (índice a la izquierda) y también para móvil.
 - El progreso se guarda en el navegador de cada aparato. Con «Guardar mi progreso» se obtiene un código para recuperarlo en otro aparato.
 - Contenido en `public/curso/modulos/m1.js` … `m8.js`. Las fuentes comprobadas están en `docs/superpowers/specs/curso-fuentes.md`.

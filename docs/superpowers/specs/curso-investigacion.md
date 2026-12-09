@@ -34,6 +34,7 @@
 - Modelo 303, instrucciones 2026 de la AEAT (leídas el 9-12-2026): casillas 07, 08 y 09 = bases imponibles y cuotas al 21 %; 28 a 39 = bases y cuotas soportadas deducibles (operaciones corrientes y bienes de inversión); 71 = resultado de la liquidación (71 = 69 − 70 + 109), «a ingresar» si es positivo. El texto no detalla cuál de las tres casillas 07/08/09 es base, tipo o cuota, y el curso no lo afirma.
 
 - Conservación de facturas (leído en el BOE el 9-12-2026): RD 1619/2012 art. 19 (conservar durante el plazo de la LGT); LGT art. 66 (prescripción a los cuatro años) y art. 66 bis.2 (diez años para comprobar bases, cuotas y deducciones pendientes); Código de Comercio art. 30 (seis años desde el último asiento).
+- Práctica final: nombres de cuentas y grupos del PGC (RD 1514/2007, leído en el BOE); datos y empresa ficticios. No incluye nóminas ni retenciones (tipos sin verificar). No se cita el real decreto del PGC de PYMES ni sus umbrales.
 
 ## Lo que NO se ha podido comprobar (y cómo se ha tratado)
 

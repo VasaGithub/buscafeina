@@ -146,6 +146,30 @@ Object.assign(DOCS, {
   ]),
 });
 
+Object.assign(DOCS, {
+  'T-CUENTAS-R4': tabla('Cuentas del asiento de la factura A-519 (sin importes)', ['Cuenta', 'Nombre'], [['623', 'Servicios de profesionales independientes'], ['472', 'H.P. IVA soportado'], ['410', 'Acreedores por prestaciones de servicios']]),
+  'T-GRUPOS': tabla('Los nueve grupos del cuadro de cuentas del PGC', ['Grupo', 'Nombre', 'Ejemplos del caso'], [
+    ['1', 'Financiación básica', '100 Capital social'],
+    ['2', 'Activo no corriente', '(no aparece en el caso)'],
+    ['3', 'Existencias', '(no aparece en el caso)'],
+    ['4', 'Acreedores y deudores por operaciones comerciales', '400 Proveedores · 410 Acreedores por prestaciones de servicios · 430 Clientes · 472 H.P. IVA soportado · 477 H.P. IVA repercutido · 4750 H.P. acreedora por IVA'],
+    ['5', 'Cuentas financieras', '572 Bancos e instituciones de crédito c/c vista, euros'],
+    ['6', 'Compras y gastos', '601 Compras de materias primas · 623 · 624 · 626 · 628 · 629'],
+    ['7', 'Ventas e ingresos', '705 Prestaciones de servicios'],
+    ['8', 'Gastos imputados al patrimonio neto', '(no aparece en el caso)'],
+    ['9', 'Ingresos imputados al patrimonio neto', '(no aparece en el caso)'],
+  ]),
+  'T-NATURALEZA': tabla('Cómo se mueven las cuentas del caso', ['Cuenta', 'Se carga (Debe) cuando…', 'Se abona (Haber) cuando…'], [
+    ['572 Bancos', 'entra dinero', 'sale dinero'],
+    ['430 Clientes', 'se emite una venta', 'el cliente paga'],
+    ['400 Proveedores · 410 Acreedores', 'se paga al proveedor', 'se recibe su factura'],
+    ['472 IVA soportado', 'recibes una factura con IVA', 'se liquida el IVA'],
+    ['477 IVA repercutido', 'se liquida el IVA', 'emites una factura con IVA'],
+    ['6xx Compras y gastos', 'se compra o se gasta', 'se cierra el ejercicio'],
+    ['7xx Ventas e ingresos', 'se cierra el ejercicio', 'se vende o se presta un servicio'],
+  ]),
+});
+
 // Variantes sin la fila de totales, para los ejercicios de cálculo.
 for (const k of ["T-EMITIDAS", "T-RECIBIDAS", "T-EXTRACTO"]) DOCS[k + "-S"] = { tipo: "tabla", data: { ...DOCS[k].data, pie: null } };
 // Mayores sin la columna de saldo, para calcular el saldo a mano.

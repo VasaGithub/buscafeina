@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MODULES } from '../public/curso/modulos/index.js';
 
-test('hay 13 módulos con ids únicos', () => {
-  assert.equal(MODULES.length, 13);
-  assert.equal(new Set(MODULES.map((m) => m.id)).size, 13);
-  assert.deepEqual(MODULES.map((m) => m.id).slice(0, 5), ['m1', 'm9', 'm10', 'm11', 'm12']);
+test('hay 15 módulos con ids únicos', () => {
+  assert.equal(MODULES.length, 15);
+  assert.equal(new Set(MODULES.map((m) => m.id)).size, 15);
+  assert.deepEqual(MODULES.map((m) => m.id).slice(0, 5), ['m1', 'm9', 'm14', 'm15', 'm10']);
 });
 
 test('cada módulo tiene título, minutos, introducción, secciones y ejemplo', () => {
@@ -29,7 +29,7 @@ test('cada pregunta tiene opciones, respuesta válida y explicación', () => {
 });
 
 test('los módulos con normativa citan fuente oficial con fecha de comprobación', () => {
-  for (const id of ['m1', 'm2', 'm9', 'm10', 'm11', 'm12']) {
+  for (const id of ['m1', 'm2', 'm9', 'm10', 'm11', 'm12', 'm14', 'm15']) {
     const m = MODULES.find((x) => x.id === id);
     assert.ok(m.sources.length >= 1, `${id}: fuentes`);
     for (const s of m.sources) {

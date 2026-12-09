@@ -79,6 +79,9 @@ export const TERMS = [
   { re: /balance de comprobaci(?:ón)|sumas y saldos/, t: 'Balance de comprobación', d: 'Lista de todas las cuentas con su Debe, su Haber y su saldo. Sirve para comprobar que el Debe total es igual al Haber total.' },
   { re: /partida doble/, t: 'Partida doble', d: 'Regla básica de la contabilidad: cada hecho económico se anota dos veces, en el Debe de unas cuentas y en el Haber de otras, por el mismo importe.' },
   { re: /gestor[ií]as?/, t: 'Gestoría', d: 'Empresa o profesional que prepara y presenta los impuestos y papeles de otra empresa.' },
+  { re: /cuadro de cuentas|plan de cuentas|planes? contables?/, t: 'Plan de cuentas', d: 'Catálogo oficial de cuentas, con su número y su nombre, que las empresas usan para anotar sus operaciones. En España, el del Plan General de Contabilidad.' },
+  { re: /cargar|cargad[oa]s?|se carga(?:rá)?/, t: 'Cargar', d: 'Anotar un importe en el Debe de una cuenta.' },
+  { re: /abonar|abonad[oa]s?|se abona(?:rá)?/, t: 'Abonar', d: 'Anotar un importe en el Haber de una cuenta.' },
   { re: /certificado de profesionalidad/, t: 'Certificado de profesionalidad', d: 'Título oficial que acredita que sabes hacer un trabajo concreto.' },
 ];
 
@@ -94,7 +97,7 @@ export function findTerms(text) {
   return out;
 }
 
-const SKIP = 'button, input, textarea, h1, a, script, style, pre, .gl, .practica .doc, .quiz .opt, #tip';
+const SKIP = 'button, input, textarea, select, option, datalist, h1, a, script, style, pre, .pr-form, .gl, .practica .doc, .quiz .opt, #tip';
 
 // Envuelve en <span class="gl"> los términos del texto visible (solo en navegador).
 export function glossarize(root) {

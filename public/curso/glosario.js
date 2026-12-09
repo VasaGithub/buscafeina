@@ -60,6 +60,25 @@ export const TERMS = [
   { re: /S\.L\.P\./, t: 'S.L.P.', d: 'Sociedad Limitada Profesional: empresa de profesionales, por ejemplo una asesoría.' },
   { re: /S\.L\.|S\.A\./, t: 'S.L. / S.A.', d: 'Sociedad Limitada y Sociedad Anónima: dos tipos de empresa.' },
   { re: /SEPE/, t: 'SEPE', d: 'Servicio Público de Empleo Estatal: el organismo del empleo y de la formación para el empleo.' },
+  { re: /estimaci(?:ón|ones) objetivas?/, t: 'Estimación objetiva', d: 'Forma de calcular el IRPF de una actividad con parámetros fijados por norma, no con los gastos reales. Es lo que habitualmente se llama «módulos».' },
+  { re: /estimaci(?:ón|ones) directas?/, t: 'Estimación directa', d: 'Forma general de calcular el IRPF de una actividad: ingresos reales menos gastos reales.' },
+  { re: /estimaci(?:ón|ones) indirectas?/, t: 'Estimación indirecta', d: 'Método que aplica la Administración cuando no puede determinar el rendimiento por otras vías.' },
+  { re: /módulos/, t: 'Módulos', d: 'Nombre habitual de los sistemas en los que el rendimiento o las cuotas se calculan con parámetros fijados por norma (estimación objetiva del IRPF y régimen simplificado del IVA).' },
+  { re: /régimen(?:es)? (?:simplificado|general|especiales?)/, t: 'Régimen del IVA', d: 'Forma de liquidar el IVA. El general es el normal; el simplificado y los demás especiales se aplican en casos concretos.' },
+  { re: /recargo de equivalencia/, t: 'Recargo de equivalencia', d: 'Régimen de comerciantes minoristas: el IVA se paga mediante un recargo que les repercute su proveedor.' },
+  { re: /criterio de caja/, t: 'Criterio de caja', d: 'Régimen especial del IVA en el que este se devenga y se deduce cuando se cobra o se paga.' },
+  { re: /contribuciones especiales/, t: 'Contribuciones especiales', d: 'Tributo que se paga cuando una obra pública beneficia o aumenta el valor de tus bienes.' },
+  { re: /[Ii]mpuestos? (?:directos?|indirectos?)|directos|indirectos?/, t: 'Directo / indirecto', d: 'Los impuestos directos gravan la renta o la riqueza (IRPF, Sociedades). Los indirectos gravan el consumo (IVA).' },
+  { re: /[Tt]ributos?|[Tt]asas/, t: 'Tributo', d: 'Ingreso público exigido por una Administración. Se divide en tasas, contribuciones especiales e impuestos.' },
+  { re: /Ley General Tributaria/, t: 'Ley General Tributaria', d: 'Ley 58/2003: la norma común de todos los impuestos (plazos, sanciones, prescripción…).' },
+  { re: /Debe|Haber/, t: 'Debe y Haber', d: 'Las dos columnas de un asiento. En cada asiento, la suma del Debe es igual a la suma del Haber.' },
+  { re: /[Ll]ibro mayor/, t: 'Libro mayor', d: 'Una hoja por cuenta con todos sus movimientos y su saldo. Es el diario reordenado por cuentas.' },
+  { re: /pasa(?:r)? a mayor/, t: 'Pasar a mayor', d: 'Copiar cada línea de un asiento en la hoja de su cuenta del libro mayor.' },
+  { re: /saldos? (?:deudor|acreedor)/, t: 'Saldo deudor / acreedor', d: 'Deudor: la cuenta tiene más Debe que Haber. Acreedor: tiene más Haber que Debe.' },
+  { re: /saldos?/, t: 'Saldo', d: 'Lo que queda en una cuenta: la diferencia entre su Debe y su Haber.' },
+  { re: /balance de comprobaci(?:ón)|sumas y saldos/, t: 'Balance de comprobación', d: 'Lista de todas las cuentas con su Debe, su Haber y su saldo. Sirve para comprobar que el Debe total es igual al Haber total.' },
+  { re: /partida doble/, t: 'Partida doble', d: 'Regla básica de la contabilidad: cada hecho económico se anota dos veces, en el Debe de unas cuentas y en el Haber de otras, por el mismo importe.' },
+  { re: /gestor[ií]as?/, t: 'Gestoría', d: 'Empresa o profesional que prepara y presenta los impuestos y papeles de otra empresa.' },
   { re: /certificado de profesionalidad/, t: 'Certificado de profesionalidad', d: 'Título oficial que acredita que sabes hacer un trabajo concreto.' },
 ];
 
@@ -75,7 +94,7 @@ export function findTerms(text) {
   return out;
 }
 
-const SKIP = 'button, input, textarea, h1, a, script, style, .gl, .practica .doc, .quiz .opt, #tip';
+const SKIP = 'button, input, textarea, h1, a, script, style, pre, .gl, .practica .doc, .quiz .opt, #tip';
 
 // Envuelve en <span class="gl"> los términos del texto visible (solo en navegador).
 export function glossarize(root) {

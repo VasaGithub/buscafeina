@@ -170,3 +170,9 @@ tr.hot td { background: transparent; }
 #tip[hidden] { display: none; }
 .tabla th, .tabla td { hyphens: manual; }
 @media (min-width: 861px) { .tabla th:nth-child(2) { white-space: nowrap; } .tabla td:first-child { min-width: 7.5em; } }
+
+pre { background: #f1ebe0; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: .9rem; line-height: 1.5; }
+
+@media (max-width: 860px) { .doc-tabla .lineas { font-size: .8rem; } .doc-tabla .lineas th, .doc-tabla .lineas td { padding: 4px 3px; } .doc-tabla .lineas td.n, .doc-tabla .lineas th.n { white-space: nowrap; } }
+@media (max-width: 860px) { .doc-tabla { padding-left: 8px; padding-right: 8px; } .doc-tabla .lineas th { white-space: normal; } .doc-tabla .lineas td:first-child { white-space: normal; min-width: 3.6em; } }
+@media (max-width: 860px) { .doc-tabla { overflow-x: auto; } .doc-tabla .lineas { min-width: 100%; } .doc-tabla::after { content: "← desliza para ver toda la tabla →"; display: block; font-size: .8rem; color: var(--muted); text-align: center; margin-top: 6px; } }

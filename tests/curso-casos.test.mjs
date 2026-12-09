@@ -73,6 +73,26 @@ test('el ejercicio de la factura con errores: la cuota está realmente mal calcu
 
 test('las páginas de práctica no regalan la respuesta (los ejercicios de cálculo no llevan fila de totales)', () => {
   for (const m of MODULES) for (const p of m.practicas || []) if (p.tipo === 'numero') {
+    if (m.id === 'm12' && p.id === 'p2') continue; // aquí el saldo final del banco es un dato de partida, no la respuesta
     for (const d of p.docs) assert.ok(!DOCS[d].data?.pie || DOCS[d].tipo !== 'tabla', `${m.id}/${p.id}: ${d} muestra los totales`);
   }
+});
+
+test('ampliación: cifras de diario, mayor y conciliación coinciden con el caso', () => {
+  const num = (mid, pid) => MODULES.find((m) => m.id === mid).practicas.find((p) => p.id === pid).answer;
+  assert.equal(num('m10', 'p2'), 1815);
+  assert.equal(num('m11', 'p1'), 4840 + 3025 + 1815);
+  assert.equal(num('m11', 'p2'), 1815);
+  assert.equal(num('m12', 'p1'), 19094.5);
+  assert.equal(num('m12', 'p2'), Math.round((19094.5 - SALDO_FINAL) * 100) / 100);
+  assert.equal(num('m12', 'p3'), 10);
+  assert.equal(num('m13', 'p2'), RESUMEN.soportadoBase);
+  for (const id of ['T-DIARIO-LIBRO', 'T-DIARIO-E2', 'T-DIARIO-COM', 'T-DIARIO-R2-ERR']) {
+    const d = DOCS[id].data;
+    const col = (i) => d.filas.reduce((a, r) => a + (typeof r[i] === 'number' ? r[i] : 0), 0);
+    const n = d.cols.length;
+    assert.equal(Math.round(col(n - 2) * 100), Math.round(col(n - 1) * 100), id + ': el asiento no cuadra');
+  }
+  const mayor = DOCS['T-MAYOR-430'].data.filas;
+  assert.equal(mayor.reduce((a, r) => a + (r[2] || 0) - (r[3] || 0), 0), mayor.at(-1)[4]);
 });

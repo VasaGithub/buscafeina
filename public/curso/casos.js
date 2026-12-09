@@ -71,7 +71,84 @@ export const DOCS = {
   'C-CLASIFICA': { tipo: 'chat', data: { prompt: 'Soy administrativa contable de un taller metálico. Clasifica estos gastos según el Plan General Contable español, en una tabla con la cuenta propuesta y el motivo. Si dudas, dímelo.\n1) Perfil de acero · 1.000 €\n2) Suministro eléctrico · 600 €\n3) Transporte de mercancías · 450 €\n4) Asesoramiento mensual · 300 €', tabla: { titulo: 'Propuesta de clasificación', cols: ['Gasto', 'Cuenta', 'Motivo'], filas: [['Perfil de acero', '601 Compras de materias primas', 'Material que se transforma'], ['Suministro eléctrico', '628 Suministros', 'Electricidad del taller'], ['Transporte de mercancías', '624 Transportes', 'Transporte contratado a terceros'], ['Asesoramiento mensual', '626 Servicios bancarios y similares', 'Servicio recurrente']] } } },
 };
 
+// ---- Ampliación: diario, mayor, conciliación a mano, envío a la gestoría y tipos de impuestos ----
+const tabla = (titulo, cols, filas, extra = {}) => ({ tipo: 'tabla', data: { titulo, cols, filas, ...extra } });
+const AS = ['Cuenta', 'Nombre', 'Debe', 'Haber'];
+
+Object.assign(DOCS, {
+  // Libro diario: varios asientos del trimestre (el número solo en la primera línea de cada asiento)
+  'T-DIARIO-LIBRO': tabla('Libro diario · extracto del 3T 2026', ['Nº y fecha', 'Cta.', 'Nombre', 'Debe', 'Haber'], [
+    ['1 · 08/07', '601', 'Compras de materias primas', 1000, ''],
+    ['', '472', 'H.P. IVA soportado', 210, ''],
+    ['', '400', 'Proveedores', '', 1210],
+    ['2 · 14/07', '430', 'Clientes', 4840, ''],
+    ['', '705', 'Prestaciones de servicios', '', 4000],
+    ['', '477', 'H.P. IVA repercutido', '', 840],
+    ['3 · 02/09', '572', 'Bancos', 4840, ''],
+    ['', '430', 'Clientes', '', 4840],
+    ['4 · 15/09', '626', 'Servicios bancarios y similares', 18, ''],
+    ['', '572', 'Bancos', '', 18],
+  ], { pie: ['', '', 'Sumas iguales', 10908, 10908], sub: '1: factura 2026/0412 · 2: factura 2026-031 · 3: cobro de la 2026-031 · 4: comisión del banco' }),
+  'T-DIARIO-E2': tabla('Libro diario · asiento de la factura emitida 2026-032', AS, [['430', 'Clientes', 3025, ''], ['705', 'Prestaciones de servicios', '', 2500], ['477', 'H.P. IVA repercutido', '', 525]], { pie: ['', 'Sumas iguales', 3025, 3025] }),
+  'T-DIARIO-R2-ERR': tabla('Libro diario · asiento de la factura E-88213 (con un fallo)', AS, [['628', 'Suministros', 600, ''], ['477', 'H.P. IVA repercutido', 126, ''], ['410', 'Acreedores por prestaciones de servicios', '', 726]], { pie: ['', 'Sumas iguales', 726, 726] }),
+  'T-DIARIO-COM': tabla('Libro diario · comisión del banco (15/09)', AS, [['626', 'Servicios bancarios y similares', 18, ''], ['572', 'Bancos', '', 18]], { pie: ['', 'Sumas iguales', 18, 18] }),
+  // Libro mayor
+  'T-MAYOR-472': tabla('Libro mayor · cuenta 472 H.P. IVA soportado · 3T 2026', ['Fecha', 'Concepto', 'Debe', 'Haber', 'Saldo'], [
+    ['08/07', 'Fra. 2026/0412 Suministros Industriales Demo', 210, '', 210],
+    ['15/08', 'Fra. E-88213 Energía Ejemplo', 126, '', 336],
+    ['02/09', 'Fra. T-2217 Transportes Demo', 94.5, '', 430.5],
+    ['30/09', 'Fra. A-519 Asesoría Modelo', 63, '', 493.5],
+  ], { sub: 'Saldo deudor: es IVA que se podrá deducir' }),
+  'T-MAYOR-430': tabla('Libro mayor · cuenta 430 Clientes · 3T 2026', ['Fecha', 'Concepto', 'Debe', 'Haber', 'Saldo'], [
+    ['14/07', 'Fra. 2026-031 Carrocerías Modelo', 4840, '', 4840],
+    ['29/08', 'Fra. 2026-032 Maquinaria Ficticia', 3025, '', 7865],
+    ['02/09', 'Cobro fra. 2026-031', '', 4840, 3025],
+    ['12/09', 'Cobro fra. 2026-032', '', 3025, 0],
+    ['18/09', 'Fra. 2026-033 Instalaciones Demo', 1815, '', 1815],
+  ], { sub: 'Saldo deudor: lo que los clientes todavía deben' }),
+  'T-MAYOR-572': tabla('Libro mayor · cuenta 572 Bancos · septiembre 2026 (según la contabilidad)', ['Fecha', 'Concepto', 'Debe', 'Haber', 'Saldo'], [
+    ['01/09', 'Saldo inicial', 12500, '', 12500],
+    ['02/09', 'Cobro fra. 2026-031', 4840, '', 17340],
+    ['05/09', 'Pago fra. E-88213', '', 726, 16614],
+    ['10/09', 'Pago fra. T-2217', '', 544.5, 16069.5],
+    ['12/09', 'Cobro fra. 2026-032', 3025, '', 19094.5],
+  ]),
+  // Balance de comprobación (parcial) con un saldo mal calculado
+  'T-BALANCE-ERR': tabla('Balance de sumas y saldos (parcial) · 30/09/2026', ['Cuenta', 'Nombre', 'Debe', 'Haber', 'Saldo'], [
+    ['430', 'Clientes', 9680, 7865, 1815],
+    ['472', 'H.P. IVA soportado', 493.5, 0, 493.5],
+    ['477', 'H.P. IVA repercutido', 0, 1680, 1860],
+    ['572', 'Bancos', 20365, 2538.4, 17826.6],
+  ], { sub: 'Solo cuatro cuentas, para practicar. Saldo = Debe − Haber, o al revés si la cuenta es acreedora' }),
+  // Conciliación bancaria hecha a mano
+  'T-CONC': tabla('Conciliación bancaria · septiembre 2026', ['Concepto', 'Importe'], [
+    ['Saldo contable (mayor de la cuenta 572)', 19094.5],
+    ['Menos: comisión de mantenimiento (15/09), aún sin contabilizar', -18],
+    ['Menos: pago de la fra. 2026/0412 (20/09), aún sin contabilizar', -1200],
+    ['Menos: recibo servicios online (28/09), aún sin contabilizar', -49.9],
+  ], { pie: ['Saldo según el extracto bancario', 17826.6] }),
+  // Paquete para la gestoría
+  'T-ENVIO': tabla('Carpeta del 3T 2026 preparada para la gestoría', ['Documento', 'Estado', 'Nota'], [
+    ['Libro de facturas emitidas', 'Completo', 'Numeración 2026-031 a 2026-033 sin saltos'],
+    ['Libro de facturas recibidas', 'Completo', 'Cuatro facturas, cada una con su PDF'],
+    ['Extractos bancarios del trimestre', 'Incompleto', 'Solo septiembre: faltan julio y agosto'],
+    ['Factura 2026-034', 'Con errores', 'Sin fecha y sin domicilio del cliente'],
+    ['Factura rectificativa 2026-R-001', 'Completo', 'Serie propia; identifica la factura 2026-032'],
+  ]),
+  // Afirmaciones sobre tipos de impuestos
+  'T-AFIRMACIONES': tabla('Afirmaciones sobre los impuestos', ['Afirmación'], [
+    ['El IRPF es un impuesto directo que grava la renta de las personas físicas.'],
+    ['El IVA es un impuesto directo.'],
+    ['Una sociedad limitada paga el IRPF por sus beneficios.'],
+    ['El IVA recae sobre el consumo.'],
+    ['En el IRPF, la estimación directa es el método general de cálculo.'],
+    ['Los tributos se dividen en tasas, contribuciones especiales e impuestos.'],
+  ]),
+});
+
 // Variantes sin la fila de totales, para los ejercicios de cálculo.
 for (const k of ["T-EMITIDAS", "T-RECIBIDAS", "T-EXTRACTO"]) DOCS[k + "-S"] = { tipo: "tabla", data: { ...DOCS[k].data, pie: null } };
+// Mayores sin la columna de saldo, para calcular el saldo a mano.
+for (const k of ["T-MAYOR-430", "T-MAYOR-572"]) DOCS[k + "-S"] = { tipo: "tabla", data: { ...DOCS[k].data, sub: undefined, cols: DOCS[k].data.cols.slice(0, 4), filas: DOCS[k].data.filas.map((r) => r.slice(0, 4)) } };
 
 export const CASO = { EMPRESA, RESUMEN, SALDO_FINAL };

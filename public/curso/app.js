@@ -51,7 +51,7 @@ function renderSide() {
       <button class="btn btn-soft" type="button" data-panel="save">${icon('download', 20)} Guardar mi progreso</button>
       <button class="btn btn-soft" type="button" data-panel="restore">${icon('upload', 20)} Recuperar mi progreso</button>
     </div>`;
-  $('#btnMenu').innerHTML = `${icon('menu', 22)} Módulos`;
+  menuLabel();
   $('#sync').innerHTML = `${icon(state.sync.mode === 'cloud' ? 'cloud' : 'cloud-off', 18)} ${esc(state.sync.text)}`;
 }
 
@@ -168,8 +168,17 @@ function go(id) {
   window.scrollTo(0, 0);
   $('#contenido').focus({ preventScroll: true });
 }
+const desk = window.matchMedia('(min-width: 861px)');
+const SIDE_KEY = 'curso:side-hidden';
+const sideHidden = () => { try { return localStorage.getItem(SIDE_KEY) === '1'; } catch { return false; } };
+function menuLabel() {
+  const b = $('#btnMenu');
+  document.body.classList.toggle('side-hidden', sideHidden());
+  b.innerHTML = desk.matches ? `${icon('menu', 22)} ${sideHidden() ? 'Mostrar el índice' : 'Ocultar el índice'}` : `${icon('menu', 22)} Módulos`;
+  b.setAttribute('aria-expanded', String(desk.matches ? !sideHidden() : $('#indice').classList.contains('open')));
+}
 const openMenu = () => { $('#indice').classList.add('open'); $('#scrim').hidden = false; $('#btnMenu').setAttribute('aria-expanded', 'true'); };
-function closeMenu() { $('#indice').classList.remove('open'); $('#scrim').hidden = true; $('#btnMenu').setAttribute('aria-expanded', 'false'); }
+function closeMenu() { $('#indice').classList.remove('open'); $('#scrim').hidden = true; menuLabel(); }
 
 document.addEventListener('click', async (e) => {
   const hotEl = e.target.closest('[data-hot]');
@@ -186,7 +195,7 @@ document.addEventListener('click', async (e) => {
     return render({ keepScroll: true });
   }
   if (el.dataset.signout !== undefined) { await state.remote.signOut(); state.panel = null; state.msg = ''; return render(); }
-  if (el.id === 'btnMenu') return $('#indice').classList.contains('open') ? closeMenu() : openMenu();
+  if (el.id === 'btnMenu') { if (desk.matches) { try { localStorage.setItem(SIDE_KEY, sideHidden() ? '0' : '1'); } catch { /* sin almacenamiento */ } return menuLabel(); } return $('#indice').classList.contains('open') ? closeMenu() : openMenu(); }
   if (el.id === 'scrim') return closeMenu();
   if (el.dataset.go) return go(el.dataset.go);
   if (el.dataset.panel !== undefined) { state.panel = el.dataset.panel || null; state.msg = ''; closeMenu(); render(); if (state.panel) $('#contenido').scrollIntoView(); return; }
@@ -269,4 +278,4 @@ startSync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // Si la ventana cambia de tamaño, el menú lateral se adapta: en pantallas anchas va fijo, en estrechas se cierra.
-window.matchMedia('(min-width: 861px)').addEventListener('change', () => closeMenu());
+desk.addEventListener('change', () => { closeMenu(); menuLabel(); });

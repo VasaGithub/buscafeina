@@ -56,6 +56,16 @@ export default {
 </ul>
 <p>Las cuentas del Plan General Contable (Real Decreto 1514/2007) que usa el curso son las habituales; si tu empresa trabaja con subcuentas propias, adáptalas a tu plan.</p>`,
     },
+    {
+      h: '¿Cuánto tiempo hay que guardar las facturas?',
+      html: `<p>Hay tres plazos distintos y conviene no mezclarlos:</p>
+<ul>
+<li><b>Normativa fiscal: el plazo de prescripción, que es de cuatro años.</b> El Reglamento de facturación (artículo 19) obliga a conservar las facturas recibidas y las copias de las emitidas durante el plazo previsto en la Ley General Tributaria, y su artículo 66 fija en <b>cuatro años</b> la prescripción del derecho de la Administración a liquidar.</li>
+<li><b>Normativa mercantil: seis años.</b> El Código de Comercio (artículo 30) obliga a los empresarios a conservar libros, correspondencia, documentación y justificantes <b>seis años</b>, contados desde el último asiento realizado en los libros.</li>
+<li><b>Caso especial: diez años.</b> El artículo 66 bis de la Ley General Tributaria permite a Hacienda comprobar hasta diez años después las bases o cuotas pendientes de compensar y las deducciones pendientes de aplicar.</li>
+</ul>
+<p>En la práctica, una empresa suele guardar la documentación <b>al menos seis años</b>, y más si tiene bases o cuotas pendientes de compensar. Si dudas en un caso concreto, consulta a tu asesor o a la Agencia Tributaria.</p>`,
+    },
   ],
   practicas: [
     {
@@ -107,7 +117,9 @@ export default {
     },
   ],
   sources: [
-    { label: 'BOE · Reglamento de facturación (Real Decreto 1619/2012): artículos 4, 6 y 7', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696', checked: '2026-12-09' },
+    { label: 'BOE · Reglamento de facturación (Real Decreto 1619/2012): artículos 4, 6, 7 y 19', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696', checked: '2026-12-09' },
+    { label: 'BOE · Ley General Tributaria (Ley 58/2003): artículos 66 y 66 bis', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186', checked: '2026-12-09' },
+    { label: 'BOE · Código de Comercio: artículo 30 (conservación de la documentación)', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-1885-6627', checked: '2026-12-09' },
     { label: 'AEAT · Manual práctico del IVA 2026: plazos de presentación', url: 'https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2026/capitulo-08-gestion-iva/autoliquidaciones-iva/plazos-presentacion.html', checked: '2026-12-09' },
     { label: 'AEAT · Manual de Sociedades: plazo del modelo 202', url: 'https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-15-pago-fraccionado-is-2026/pago-fraccionado-is-2026/plazo-presentacion-modelo-202.html', checked: '2026-12-09' },
     { label: 'AEAT · Modelo 347', url: 'https://sede.agenciatributaria.gob.es/Sede/procedimientos/GI27.shtml', checked: '2026-12-09' },

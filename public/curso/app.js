@@ -275,3 +275,20 @@ desk.addEventListener('change', () => { closeMenu(); menuLabel(); });
 
 // El aviso de guardado de la barra superior lleva a Ajustes (y los enlaces con # funcionan al volver atrás).
 window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (esRuta(id) && id !== state.current) go(id); });
+
+// Barra de lectura: avanza en % a medida que se baja por el módulo.
+function actualizaLectura() {
+  const barra = $('#lectura');
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = state.current === AJUSTES || total <= 8 ? 0 : Math.min(100, Math.max(0, Math.round((window.scrollY / total) * 100)));
+  barra.hidden = state.current === AJUSTES;
+  $('#pct').textContent = barra.hidden ? '' : `${pct} %`;
+  barra.firstElementChild.style.width = `${pct}%`;
+  barra.setAttribute('aria-valuenow', String(pct));
+}
+let lecturaPendiente = false;
+const pideLectura = () => { if (lecturaPendiente) return; lecturaPendiente = true; requestAnimationFrame(() => { lecturaPendiente = false; actualizaLectura(); }); };
+window.addEventListener('scroll', pideLectura, { passive: true });
+window.addEventListener('resize', pideLectura);
+new ResizeObserver(pideLectura).observe($('#contenido'));
+actualizaLectura();

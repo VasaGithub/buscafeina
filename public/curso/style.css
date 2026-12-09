@@ -252,3 +252,10 @@ pre { overflow-x: auto; max-width: 100%; }
 @media (min-width: 861px) { main { margin-inline: auto; width: 100%; } }
 @media (min-width: 861px) { body.side-hidden .side { display: none; } }
 a.sync { color: #fff; text-decoration: none; } a.sync:hover { background: rgba(255,255,255,.3); } a.sync:focus-visible { outline: 3px solid #f59e0b; }
+.topbar { position: sticky; }
+.lectura { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(0,0,0,.25); }
+.lectura[hidden] { display: none; }
+.lectura i { display: block; height: 100%; width: 0; background: #fde7c2; transition: width .12s linear; }
+.pct { font-weight: 700; font-size: 1rem; background: rgba(255,255,255,.18); padding: 4px 12px; border-radius: 999px; min-width: 3.6em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pct:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .lectura i { transition: none; } }

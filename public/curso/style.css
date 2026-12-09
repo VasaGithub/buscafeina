@@ -61,7 +61,7 @@ main p, main li { max-width: 46em; }
 .tabla { border-collapse: collapse; width: 100%; max-width: 46em; margin: 12px 0; background: #fff; font-size: 1.02rem; }
 .tabla th, .tabla td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
 .tabla th { background: #f6f1e7; }
-.tabla th, .tabla td { overflow-wrap: anywhere; }
+.tabla th, .tabla td { overflow-wrap: break-word; }
 @media (max-width: 860px) { .tabla th, .tabla td { padding: 7px 8px; } }
 blockquote { margin: 12px 0; padding: 14px 18px; background: #eef6f5; border-left: 6px solid var(--brand); border-radius: 8px; max-width: 46em; }
 code { background: #f1ebe0; padding: 2px 6px; border-radius: 6px; font-size: .95em; overflow-wrap: anywhere; }
@@ -158,3 +158,15 @@ tr.hot td { background: transparent; }
 @media (max-width: 860px) { .doc { padding: 14px 12px; font-size: .9rem; } .doc .wm { font-size: 1.3rem; } .doc-title { text-align: left; } .doc .tot { min-width: 0; width: 100%; } .doc-wrap, .docwrap, .docslot { overflow-x: auto; } .bub.you, .bub.ia { margin-left: 0; margin-right: 0; } }
 .doc-chat .lineas td, .doc-chat .lineas th { overflow-wrap: anywhere; }
 @media (max-width: 860px) { .doc .lineas { font-size: .85rem; } .doc .lineas th, .doc .lineas td { padding: 5px 5px; } .doc-chat .bub { padding: 8px 8px; } }
+
+/* Glosario */
+.gl { border-bottom: 2px dotted var(--brand); cursor: help; border-radius: 2px; }
+.gl:hover, .gl:focus-visible { background: #dcefed; outline: none; }
+.gl:focus-visible { box-shadow: 0 0 0 3px #f59e0b; }
+.gl-help { font-size: 1rem; color: var(--muted); margin: 4px 0 18px; }
+.gl-demo { border-bottom: 2px dotted var(--brand); }
+#tip { position: fixed; z-index: 60; max-width: min(24em, calc(100vw - 16px)); background: #1b1f2a; color: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: 0 6px 22px rgba(0,0,0,.35); font-size: 1rem; line-height: 1.45; pointer-events: none; }
+#tip b { display: block; margin-bottom: 4px; color: #ffd98a; }
+#tip[hidden] { display: none; }
+.tabla th, .tabla td { hyphens: manual; }
+@media (min-width: 861px) { .tabla th:nth-child(2) { white-space: nowrap; } .tabla td:first-child { min-width: 7.5em; } }

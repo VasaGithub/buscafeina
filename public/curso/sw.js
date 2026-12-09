@@ -1,7 +1,7 @@
 // Service worker del curso: abre al instante y funciona sin conexión.
-const CACHE = 'curso-v4';
+const CACHE = 'curso-v5';
 const SHELL = [
-  './', 'index.html', 'style.css', 'app.js', 'lib.js', 'icons.js', 'docs.js', 'casos.js', 'sync.js', 'config.js', 'manifest.webmanifest',
+  './', 'index.html', 'style.css', 'app.js', 'lib.js', 'icons.js', 'docs.js', 'casos.js', 'glosario.js', 'sync.js', 'config.js', 'manifest.webmanifest',
   'modulos/index.js', 'modulos/m1.js', 'modulos/m2.js', 'modulos/m3.js', 'modulos/m4.js',
   'modulos/m5.js', 'modulos/m6.js', 'modulos/m7.js', 'modulos/m8.js',
 ];

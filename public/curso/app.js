@@ -3,6 +3,7 @@ import { emptyProgress, markDone, saveAnswer, mergeProgress, encodeCode, decodeC
 import { icon } from './icons.js';
 import { renderDoc } from './docs.js';
 import { DOCS } from './casos.js';
+import { glossarize, initTips } from './glosario.js';
 
 const KEY = 'curso:progress';
 const $ = (s) => document.querySelector(s);
@@ -123,6 +124,7 @@ function renderMain() {
     <span class="chip ${isDone(m.id) ? 'ok' : ''}">${isDone(m.id) ? 'Módulo hecho' : `Módulo ${i + 1} de ${MODULES.length}`} · ${m.minutes} min</span>
     <h1>${esc(m.title)}</h1>
     <p class="lead">${esc(m.lead)}</p>
+    <p class="gl-help"><span class="gl-demo">Palabra subrayada</span> = te la explico: pasa el ratón por encima, pulsa Ctrl y haz clic, o tócala en el móvil.</p>
     ${panelHtml()}
     ${m.sections.map((s) => `<h2 class="sec">${esc(s.h)}</h2>${s.html}`).join('')}
     <div class="ejemplo"><h3>Ejemplo práctico</h3>${m.example.html}</div>
@@ -143,6 +145,7 @@ function render({ keepScroll = false } = {}) {
   renderSide();
   renderMain();
   hydrateDocs();
+  glossarize($('#contenido'));
   if (keepScroll) window.scrollTo(0, y);
 }
 
@@ -247,5 +250,6 @@ async function startSync() {
 
 state.current = modIndex(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : (MODULES.find((m) => !isDone(m.id)) || MODULES[0]).id;
 render();
+initTips();
 startSync();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
